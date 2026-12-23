@@ -97,7 +97,7 @@ flowchart LR
 **Kebutuhan:** Docker dengan Docker Compose (atau [Podman](docs/guide.md#running-defendit-with-podman)), minimal 2 vCPU, RAM 4 GB, ruang disk kosong 20 GB, koneksi internet, dan API key dari minimal satu provider LLM (atau model lokal lewat Ollama/vLLM).
 
 > [!NOTE]
-> Belum ada image maupun binary yang dipublikasikan, jadi keduanya di-build dari repository ini.
+> Docker image sudah dipublikasikan untuk amd64 dan arm64, jadi cukup diunduh. Binary installer belum dipublikasikan, jadi di-build dari repository ini.
 
 ### Pilihan 1: Installer interaktif (disarankan)
 
@@ -106,8 +106,8 @@ Perlu Go dengan versi sesuai [`backend/go.mod`](backend/go.mod).
 ```bash
 git clone https://github.com/Raditya-P/DefendIT.git defendit-src && cd defendit-src
 
-# Build image dengan nama yang dipakai docker-compose.yml
-docker build -t ghcr.io/raditya-p/defendit:latest .
+# Unduh image
+docker pull ghcr.io/raditya-p/defendit:latest
 
 # Build installer ke direktori instalasi terpisah
 mkdir -p ../defendit
@@ -132,7 +132,6 @@ cp examples/configs/bedrock.provider.yml example.bedrock.provider.yml
 Buka `.env`, isi minimal satu provider (misalnya `OPEN_AI_KEY` atau `ANTHROPIC_API_KEY`), lalu ganti `COOKIE_SIGNING_SALT` dan password database dengan nilai Anda sendiri. Setelah itu:
 
 ```bash
-docker build -t ghcr.io/raditya-p/defendit:latest .
 docker compose up -d
 ```
 

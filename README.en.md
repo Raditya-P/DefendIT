@@ -97,7 +97,7 @@ flowchart LR
 **Requirements:** Docker with Docker Compose (or [Podman](docs/guide.md#running-defendit-with-podman)), at least 2 vCPU, 4 GB of RAM, 20 GB of free disk space, internet access, and an API key of at least one LLM provider (or a local model through Ollama/vLLM).
 
 > [!NOTE]
-> No image or binary is published yet, so you build both from this repository.
+> The Docker image is published for amd64 and arm64, so you only download it. The installer has no published binary yet, so you build it from this repository.
 
 ### Option 1: Interactive installer (recommended)
 
@@ -106,8 +106,8 @@ You need Go at the version named in [`backend/go.mod`](backend/go.mod).
 ```bash
 git clone https://github.com/Raditya-P/DefendIT.git defendit-src && cd defendit-src
 
-# Build the image under the name docker-compose.yml expects
-docker build -t ghcr.io/raditya-p/defendit:latest .
+# Download the image
+docker pull ghcr.io/raditya-p/defendit:latest
 
 # Build the installer into a separate installation directory
 mkdir -p ../defendit
@@ -132,7 +132,6 @@ cp examples/configs/bedrock.provider.yml example.bedrock.provider.yml
 Open `.env`, fill in at least one provider (for example `OPEN_AI_KEY` or `ANTHROPIC_API_KEY`), and replace `COOKIE_SIGNING_SALT` and the database password with values of your own. Then:
 
 ```bash
-docker build -t ghcr.io/raditya-p/defendit:latest .
 docker compose up -d
 ```
 

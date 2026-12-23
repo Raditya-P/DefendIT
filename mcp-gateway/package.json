@@ -1,0 +1,11 @@
+{
+    "name": "defendit-mcp-gateway",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "dependencies": {
+        "@burtthecoder/mcp-shodan": "1.0.43",
+        "@burtthecoder/mcp-virustotal": "1.0.42",
+        "supergateway": "4.5.0"
+    }
+}

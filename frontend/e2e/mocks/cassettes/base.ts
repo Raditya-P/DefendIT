@@ -1,0 +1,91 @@
+import type { ResultOf } from '@graphql-typed-document-node/core';
+
+import type {
+    FlowsDocument,
+    FlowTemplatesDocument,
+    ProvidersDocument,
+    ResourcesDocument,
+    SettingsDocument,
+    SettingsUserDocument,
+    VersionInfoDocument,
+} from '@/graphql/types';
+
+import { UpdateState } from '@/graphql/types';
+
+import type { Cassette } from '../cassette.ts';
+
+import { authenticatedInfoEntry } from '../../fixtures/auth.ts';
+import { entity } from '../cassette.ts';
+
+const flows: ResultOf<typeof FlowsDocument> = { flows: [] };
+
+const flowTemplates: ResultOf<typeof FlowTemplatesDocument> = { flowTemplates: [] };
+
+const resources: ResultOf<typeof ResourcesDocument> = { resources: [] };
+
+const providers: ResultOf<typeof ProvidersDocument> = { providers: [] };
+
+const versionInfo: ResultOf<typeof VersionInfoDocument> = {
+    versionInfo: entity('VersionInfo', {
+        build: 'e2e00000',
+        checkedAt: null,
+        current: 'e2e',
+        failedAt: null,
+        latest: null,
+        state: UpdateState.Disabled,
+        strategy: 'preview',
+    }),
+};
+
+const settings: ResultOf<typeof SettingsDocument> = {
+    settings: entity('Settings', {
+        askUser: false,
+        assistantUseAgents: false,
+        debug: false,
+        dockerInside: false,
+        isDevelopMode: false,
+        version: 'e2e',
+    }),
+};
+
+export const SIGNED_IN_USER_ID = '1';
+
+const settingsUser: ResultOf<typeof SettingsUserDocument> = {
+    settingsUser: entity('UserPreferences', {
+        favoriteFlows: [],
+        id: SIGNED_IN_USER_ID,
+    }),
+};
+
+export const baseQueries = (): NonNullable<Cassette['queries']> => ({
+    flows: [{ data: flows }],
+    flowTemplates: [{ data: flowTemplates }],
+    providers: [{ data: providers }],
+    resources: [{ data: resources }],
+    settings: [{ data: settings }],
+    settingsUser: [{ data: settingsUser }],
+    versionInfo: [{ data: versionInfo }],
+});
+
+// The Files tab of a flow reads this as soon as it opens.
+const savedFiles = {
+    body: {
+        data: {
+            enabled: true,
+            files: [],
+            max_file_bytes: 1,
+            max_files: 1,
+            max_flow_bytes: 1,
+            skipped: [],
+            skipped_more: 0,
+        },
+        status: 'success',
+    },
+};
+
+export const baseRest = (): NonNullable<Cassette['rest']> => ({
+    'GET /api/v1/flows/5/artifacts': [savedFiles],
+    'GET /api/v1/flows/6/artifacts': [savedFiles],
+    'GET /api/v1/info': [authenticatedInfoEntry()],
+    'GET /api/v1/resources/': [{ body: { data: { items: [] }, status: 'success' } }],
+});

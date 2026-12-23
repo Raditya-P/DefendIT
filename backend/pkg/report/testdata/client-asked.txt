@@ -1,0 +1,11 @@
+Section: Executive Summary
+Purpose: What was tested, the overall security posture, the most serious problems and what to do first. For readers who read nothing else.
+Length: about 250 words.
+---
+Section: Scope and Approach
+Purpose: What was in scope, how the testing proceeded and which limits affected it. State only what the engagement record shows.
+Length: about 200 words.
+---
+Section: Recommendations
+Purpose: What to do, in order of priority, grouped where one change resolves several findings.
+Length: about 300 words.

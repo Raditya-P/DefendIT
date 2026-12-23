@@ -1,0 +1,36 @@
+<verification_request>
+<task id="{{.Task.ID}}">
+<input>{{.Task.Input}}</input>
+</task>
+
+<subtask id="{{.Subtask.ID}}">
+<title>{{.Subtask.Title}}</title>
+<description>{{.Subtask.Description}}</description>
+</subtask>
+
+<claimed_result>
+{{.Result}}
+</claimed_result>
+
+<findings_of_this_subtask>
+{{- range .Findings}}
+<finding id="{{.ID}}" severity="{{.Severity}}" status="{{.Status}}">
+<title>{{.Title}}</title>
+<target>{{.Target}}</target>
+<description>{{.Description}}</description>
+<proof_of_concept>{{.ProofOfConcept}}</proof_of_concept>
+</finding>
+{{- else}}
+None was recorded.
+{{- end}}
+</findings_of_this_subtask>
+{{- if .PreviousProblems}}
+
+<earlier_check>
+An earlier version of this result was not accepted for these reasons. Check whether they are resolved.
+{{- range .PreviousProblems}}
+- {{.}}
+{{- end}}
+</earlier_check>
+{{- end}}
+</verification_request>

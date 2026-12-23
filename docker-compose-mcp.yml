@@ -1,0 +1,41 @@
+networks:
+  defendit-network:
+    driver: bridge
+    external: true
+    name: defendit-network
+
+services:
+  # The bundled MCP servers. They hold credentials and answer DefendIT only, so there is no published port.
+  mcp-gateway:
+    image: ${MCP_GATEWAY_IMAGE:-local/defendit-mcp:1.0.0}
+    build:
+      context: ${MCP_GATEWAY_DIR:-./mcp-gateway}
+    pull_policy: missing
+    restart: unless-stopped
+    container_name: mcp-gateway
+    hostname: mcp-gateway
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: ${MCP_GATEWAY_CPUS:-2.0}
+          memory: ${MCP_GATEWAY_MEMORY:-1536M}
+          pids: 512
+    logging:
+      options:
+        max-size: 50m
+        max-file: "7"
+    environment:
+      - MCP_GATEWAY_KEY=${MCP_GATEWAY_KEY:-}
+      - SHODAN_API_KEY=${MCP_SHODAN_API_KEY:-}
+      - VIRUSTOTAL_API_KEY=${MCP_VIRUSTOTAL_API_KEY:-}
+      - GITHUB_PERSONAL_ACCESS_TOKEN=${MCP_GITHUB_TOKEN:-}
+    networks:
+      - defendit-network

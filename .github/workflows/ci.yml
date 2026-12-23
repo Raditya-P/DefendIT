@@ -1,0 +1,263 @@
+name: Docker build and push
+
+on:
+  # pull_request so the lint/codegen/test gate runs on fork PRs too: a fork's commits never push to
+  # this repo, so a push-only trigger let a fork edit the schema without regenerating types.ts (or
+  # ship a lint/test failure) and merge green, since e2e.yml's tsc build cannot see stale codegen.
+  # lint-and-test uses no secrets and is fork-safe; docker-build stays gated to main/tags below.
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Verify Node version pins match .nvmrc
+        run: |
+          NVMRC="$(tr -dc '0-9.' < frontend/.nvmrc)"
+          echo "Expected Node: $NVMRC"
+          grep -q "node:${NVMRC}-slim" Dockerfile || { echo "::error::Dockerfile node tag != .nvmrc ($NVMRC)"; exit 1; }
+
+      # Go setup and cache (setup-go's cache:true already covers the build cache
+      # and the module cache; a second actions/cache restore over the read-only
+      # ~/go/pkg/mod collides with "File exists" whenever both caches hit)
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.5"
+          cache: true
+          cache-dependency-path: backend/go.sum
+
+      # pnpm setup
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+
+      # Node.js setup and cache
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: "pnpm"
+          cache-dependency-path: "frontend/pnpm-lock.yaml"
+
+      # Frontend lint and test
+      - name: Frontend - Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend - Prettier
+        working-directory: frontend
+        run: pnpm run prettier
+
+      - name: Frontend - Lint
+        working-directory: frontend
+        run: pnpm run lint
+
+      - name: Frontend - Type check
+        working-directory: frontend
+        run: pnpm run typescript
+
+      # Only when a codegen input moved. The lockfile is included on purpose: a codegen
+      # version bump can change the output, and skipping it there would let types.ts go
+      # stale and fail the next schema push for something its author did not do.
+      - name: Frontend - Detect GraphQL codegen input changes
+        id: codegen-inputs
+        run: |
+          .github/scripts/codegen-inputs-changed.sh \
+            '${{ github.event_name }}' \
+            '${{ github.event.before }}' \
+            '${{ github.event.pull_request.base.sha }}' \
+            '${{ github.sha }}' >> "$GITHUB_OUTPUT"
+
+      # The app ships the operations compiled into src/graphql/types.ts; regenerate and
+      # diff so it can't drift from graphql-schema.graphql (the codegen input the stand's
+      # schema-compat pre-flight validates against).
+      - name: Frontend - GraphQL codegen is fresh
+        if: steps.codegen-inputs.outputs.changed == 'true'
+        working-directory: frontend
+        run: |
+          pnpm run graphql:generate
+          git diff --exit-code src/graphql/types.ts || {
+            echo "::error file=frontend/src/graphql/types.ts::src/graphql/types.ts is stale — run 'pnpm run graphql:generate' in frontend/ and commit the result"
+            exit 1
+          }
+
+      - name: Frontend - Test
+        working-directory: frontend
+        run: pnpm run test
+
+      # Backend lint and test
+      - name: Backend - Download dependencies
+        working-directory: backend
+        run: go mod download
+        continue-on-error: true
+
+      # The installer embeds the deployment descriptors it extracts onto a host —
+      # the compose files, the observability configuration, the Jaeger plugin — and
+      # that embedded copy is GENERATED from symlinks in cmd/installer/files/links,
+      # not committed (see cmd/installer/files/.gitignore).
+      #
+      # It has to run before the tests, not only before a build: the checker's
+      # compose-consistency tests read the generated copy, because that copy is what
+      # a host actually gets. Without this step they fail on a missing file, and an
+      # installer built in this workflow would ship compose files with the image tags
+      # hardcoded instead of the ${COMPONENT_IMAGE:-default} variables the update
+      # mechanism writes into — an update that resolves correctly and then applies
+      # nothing.
+      - name: Backend - Generate embedded installer files
+        working-directory: backend/cmd/installer/files
+        run: go run generate.go
+
+      - name: Backend - Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+          working-directory: backend
+          args: --timeout=5m
+
+      - name: Backend - Test
+        working-directory: backend
+        run: go test ./... -race -v
+
+      - name: Backend - Test Build
+        working-directory: backend
+        env:
+          CGO_ENABLED: 0
+          GO111MODULE: on
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then DEFENDIT_RELEASE_TAG="$GITHUB_REF_NAME"; else DEFENDIT_RELEASE_TAG=""; fi
+          . ../scripts/version.sh
+          LDFLAGS="-X defendit/pkg/version.PackageName=defendit -X defendit/pkg/version.PackageVer=${PACKAGE_VER} -X defendit/pkg/version.PackageRev=${PACKAGE_REV}"
+
+          # Build for AMD64
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o /tmp/defendit-amd64 ./cmd/defendit
+          echo "✓ Successfully built for linux/amd64"
+
+          # Build for ARM64
+          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o /tmp/defendit-arm64 ./cmd/defendit
+          echo "✓ Successfully built for linux/arm64"
+
+  docker-build:
+    needs: lint-and-test
+    # What each run publishes, and the version it is stamped with, is decided by
+    # scripts/docker-tags.sh; the job runs for the refs that can publish anything.
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/raditya-p/defendit
+      REF_TYPE: ${{ github.ref_type }}
+      REF_NAME: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The stamp follows the event: a tag run is that release, any other run a build of its
+      # branch with a revision, whatever tags its commit carries.
+      - name: Plan the version
+        id: plan
+        run: |
+          set -eu
+          plan="$(scripts/docker-tags.sh ce "$REF_TYPE" "$REF_NAME")"
+          eval "$plan"
+          echo "$plan"
+          {
+            echo "kind=$kind"
+            echo "version=$version"
+            echo "revision=$revision"
+            echo "label=$label"
+          } >> "$GITHUB_OUTPUT"
+          # A release already in the registry is not built again: a re-run only moves the tags,
+          # and X.Y.Z-ce keeps the one digest the update server recorded for it.
+          published=""
+          if [ "$kind" = release ]; then
+            published="$(docker buildx imagetools inspect "$IMAGE:$version-ce" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+          fi
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Docker metadata
+        id: meta
+        if: steps.plan.outputs.published == ''
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: type=raw,value=${{ steps.plan.outputs.label }}
+
+      # Pushed by digest only. The tags are moved in the last step, once the label is checked
+      # and against the refs as they stand when the build is done.
+      - name: Build and push by digest
+        id: build
+        if: steps.plan.outputs.published == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64/v8
+          provenance: true
+          sbom: true
+          tags: ${{ env.IMAGE }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            PACKAGE_VER=${{ steps.plan.outputs.version }}
+            PACKAGE_REV=${{ steps.plan.outputs.revision }}
+
+      - name: Check the version label
+        env:
+          DIGEST: ${{ steps.plan.outputs.published || steps.build.outputs.digest }}
+          LABEL: ${{ steps.plan.outputs.label }}
+        run: scripts/check-version-label.sh "$IMAGE@$DIGEST" "$LABEL"
+
+      - name: Publish the tags
+        env:
+          DIGEST: ${{ steps.plan.outputs.published || steps.build.outputs.digest }}
+        run: |
+          set -eu
+          git fetch --force --tags origin '+refs/heads/main:refs/remotes/origin/main'
+          plan="$(scripts/docker-tags.sh ce "$REF_TYPE" "$REF_NAME")"
+          eval "$plan"
+          set --
+          for tag in $release_tags $moving_tags; do
+            set -- "$@" --tag "$IMAGE:$tag"
+          done
+          if [ "$#" -eq 0 ]; then
+            echo "Nothing to publish; the reason is above"
+            exit 0
+          fi
+          docker buildx imagetools create "$@" "$IMAGE@$DIGEST"

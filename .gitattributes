@@ -1,0 +1,2 @@
+# A checkout on Windows must not give the scripts that run in Linux containers CRLF line ends.
+*.sh text eol=lf

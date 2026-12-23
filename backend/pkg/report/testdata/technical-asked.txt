@@ -1,0 +1,7 @@
+Section: Technical Summary
+Purpose: The tested systems, the attack surface found and the confirmed weaknesses, for engineers.
+Length: about 200 words.
+---
+Section: Attack Narrative
+Purpose: The path the testing took, step by step: what was discovered, what was tried, what worked, what did not, and how weaknesses combined.
+Length: about 450 words.

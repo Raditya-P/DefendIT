@@ -1,0 +1,6 @@
+*
+!configure.mjs
+!package.json
+!package-lock.json
+!requirements.txt
+!start.sh

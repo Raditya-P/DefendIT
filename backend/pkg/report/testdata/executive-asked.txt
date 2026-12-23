@@ -1,0 +1,11 @@
+Section: Summary for Leadership
+Purpose: The security posture in plain language, without jargon, commands or addresses.
+Length: about 200 words.
+---
+Section: Business Risk
+Purpose: What the findings mean for the business: operations, data, legal exposure and reputation. Do not invent monetary amounts.
+Length: about 200 words.
+---
+Section: Priorities
+Purpose: The three to five decisions leadership should make, in order.
+Length: about 150 words.

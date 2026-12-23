@@ -382,13 +382,15 @@ func TestController_AcceptEula_RecordsTheVersionTheEmbeddedEULANames(t *testing.
 	assert.True(t, strings.HasPrefix(string(content), "1.1\n"), "consent file %q", content)
 }
 
-func TestController_IsEulaAccepted_CountsAConsentOfTheEarlierInstallerForTheEmbeddedEULA(t *testing.T) {
+func TestController_IsEulaAccepted_AsksAgainAfterAConsentOfTheEarlierInstaller(t *testing.T) {
 	c, envPath := controllerOverExampleEnv(t)
 	stateDir := filepath.Join(filepath.Dir(envPath), ".state")
 	require.NoError(t, os.MkdirAll(stateDir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(stateDir, "eula-consent"), []byte("2026-10-04T12:00:00+03:00"), 0o644))
 
-	assert.True(t, c.IsEulaAccepted(), "an installation that accepted the EULA before it named a version is asked again")
+	assert.False(t, c.IsEulaAccepted(), "a consent from before the EULA named a version counts for the embedded one")
+	require.NoError(t, c.AcceptEula())
+	assert.True(t, c.IsEulaAccepted())
 }
 
 func TestController_UpdateMCPConfig_KeepsOrGeneratesTheKeyByDeploymentType(t *testing.T) {

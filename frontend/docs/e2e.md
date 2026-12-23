@@ -174,7 +174,7 @@ default parallelism, 20 of 20 with `--workers=1`. Pass it through:
 3. Reproduce locally with `CI=1 pnpm e2e`.
 
 A red run with `0 failed` and a large skipped count is not a test failure: the CI
-mock job is capped at ten minutes of wall clock (`globalTimeout`, one worker), and
+mock job is capped at fifteen minutes of wall clock (`globalTimeout`, one worker), and
 Playwright reports the specs it never reached as skipped, so `results.json` keeps
 `unexpected` at zero and only the job's own conclusion carries the abort. That is
 duration creep — compare the `e2e-trend` artifact against earlier runs instead of

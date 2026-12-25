@@ -36,12 +36,14 @@ DefendIT adalah platform open-source dan self-hosted untuk penetration testing d
 
 | | Fitur | Yang Anda dapatkan |
 |---|---|---|
-| 🤖 | **Tim agent** | Planner membagi pekerjaan menjadi subtask dan memberikannya ke [agent profile](backend/docs/agent_profiles.md) yang paling cocok. Pekerjaan yang tidak saling bergantung bisa dikerjakan beberapa [sub-agent](backend/docs/subagents.md) sekaligus. |
+| 🤖 | **Tim agent** | Planner membagi pekerjaan menjadi subtask dan memberikannya ke [agent profile](backend/docs/agent_profiles.md) yang paling cocok, dari spesialis web dan cloud sampai penguji aplikasi berbasis model AI. Pekerjaan yang tidak saling bergantung bisa dikerjakan beberapa [sub-agent](backend/docs/subagents.md) sekaligus. |
 | 🧪 | **Sandbox Docker** | Command dijalankan di container terpisah untuk tiap flow, dengan tool seperti nmap, Metasploit, dan sqlmap. |
-| ✅ | **Hasil diperiksa** | Agent verifier [mencocokkan hasil](backend/docs/result_checks.md) dengan apa yang benar-benar dijalankan, lalu mengonfirmasi temuan atau menandainya sebagai false positive. |
+| ✅ | **Hasil diperiksa** | Agent verifier [mencocokkan hasil](backend/docs/result_checks.md) dengan apa yang benar-benar dijalankan, lalu mengonfirmasi temuan atau menandainya sebagai false positive. Empat kelemahan web yang umum juga bisa diuji ulang dengan aturan tetap, tanpa AI. |
+| 🚨 | **Sudah dieksploitasi** | Temuan yang CVE-nya ada di [katalog CISA](backend/docs/known_exploited.md), yaitu daftar kerentanan yang sudah dipakai penyerang, diberi tanda. Katalognya diperbarui setiap hari. |
 | 🎯 | **Nilai tetap akurat** | Alamat, hash, atau token yang [salah salin](backend/docs/integrity_and_recall.md) terdeteksi sebelum dipakai, dan semua command lama beserta output-nya bisa dicari kembali. |
 | 🗺️ | **Attack chain** | [Grafik langsung](backend/docs/attack_chain.md) dari port terbuka pertama sampai akses yang didapat, lengkap dengan tabel dan timeline. |
-| 📄 | **Temuan dan laporan** | Temuan diberi nilai CVSS 3.1 dan severity, lalu dijadikan [laporan](backend/docs/reports.md) klien, teknis, atau eksekutif dalam PDF, Word, dan Markdown dengan logo Anda, memakai report template bawaan atau buatan sendiri. |
+| 📄 | **Temuan dan laporan** | Temuan diberi nilai CVSS 3.1 dan severity, lalu dijadikan [laporan](backend/docs/reports.md) klien, teknis, atau eksekutif dalam PDF, Word, dan Markdown dengan logo Anda, memakai report template bawaan atau buatan sendiri. Template bawaan juga mencantumkan apa yang belum diuji. |
+| 🔁 | **Membandingkan flow** | [Bandingkan flow](backend/docs/flow_comparison.md) dengan flow sebelumnya untuk melihat temuan, host, dan layanan yang baru, berubah, atau kali ini tidak ditemukan. |
 | 🌐 | **Live browser** | Sesi Chrome per flow yang dipakai agent. Anda bisa [menonton dan ikut mengendalikan](backend/docs/live_browser.md), misalnya untuk login. |
 | 💻 | **Terminal sendiri** | [Buka terminal Anda](backend/docs/terminals_and_saved_files.md) di sandbox flow. File yang dibuat di `/work` tetap tersimpan. |
 | 🔌 | **MCP dan plugin** | Hubungkan [MCP server dan plugin](backend/docs/mcp_and_plugins.md) Anda. Hanya fungsi yang Anda centang yang bisa dipanggil agent. |
@@ -172,10 +174,10 @@ Dokumentasi teknis ditulis dalam English.
 |---|---|
 | Konfigurasi | [config.md](backend/docs/config.md), [docker.md](backend/docs/docker.md), [installer.md](backend/docs/installer.md) |
 | Cara kerja flow | [flow_execution.md](backend/docs/flow_execution.md), [controller.md](backend/docs/controller.md), [subagents.md](backend/docs/subagents.md), [agent_profiles.md](backend/docs/agent_profiles.md), [result_checks.md](backend/docs/result_checks.md) |
-| Fitur | [reports.md](backend/docs/reports.md), [attack_chain.md](backend/docs/attack_chain.md), [live_browser.md](backend/docs/live_browser.md), [terminals_and_saved_files.md](backend/docs/terminals_and_saved_files.md), [mcp_and_plugins.md](backend/docs/mcp_and_plugins.md) |
+| Fitur | [reports.md](backend/docs/reports.md), [flow_comparison.md](backend/docs/flow_comparison.md), [known_exploited.md](backend/docs/known_exploited.md), [attack_chain.md](backend/docs/attack_chain.md), [live_browser.md](backend/docs/live_browser.md), [terminals_and_saved_files.md](backend/docs/terminals_and_saved_files.md), [mcp_and_plugins.md](backend/docs/mcp_and_plugins.md) |
 | Konteks dan memori | [chain_ast.md](backend/docs/chain_ast.md), [chain_summary.md](backend/docs/chain_summary.md), [integrity_and_recall.md](backend/docs/integrity_and_recall.md), [database.md](backend/docs/database.md) |
 | Model dan prompt | [ollama.md](backend/docs/ollama.md), [gemini.md](backend/docs/gemini.md), [llms_how_to.md](backend/docs/llms_how_to.md), [prompt_engineering_defendit.md](backend/docs/prompt_engineering_defendit.md) |
-| Operasional | [observability.md](backend/docs/observability.md), [langfuse.md](backend/docs/langfuse.md), [analytics_api.md](backend/docs/analytics_api.md), [dependency_advisories.md](backend/docs/dependency_advisories.md) |
+| Operasional | [observability.md](backend/docs/observability.md), [langfuse.md](backend/docs/langfuse.md), [analytics_api.md](backend/docs/analytics_api.md), [dependency_advisories.md](backend/docs/dependency_advisories.md), [false_alarm_test.md](backend/docs/false_alarm_test.md) |
 
 </details>
 

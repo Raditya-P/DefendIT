@@ -82,7 +82,7 @@ The check covers the first 500 distinct values of a report.
 | PDF | Browser | Logo, accent color, footer, company name |
 | Archive (`.zip`) | Server | As for the formats in it |
 
-The archive holds the Markdown and Word documents, `findings.json`, `findings.csv`, the files and the screenshots of the flow as far as the user may download them, and `manifest.json` with the size and the SHA-256 of every file. It carries at most 1 GiB of files; what does not fit is named under `skipped` in the manifest.
+The archive holds the Markdown and Word documents, `findings.json`, `findings.csv`, the files and the screenshots of the flow as far as the user may download them, and `manifest.json` with the size and the SHA-256 of every file. A finding whose CVE is in [CISA's catalog of known exploited vulnerabilities](known_exploited.md) says so in its chapter, under `known_exploited` in `findings.json` and in the last column of `findings.csv`; one that says nothing is not listed there, which does not mean that nobody exploits it. The archive carries at most 1 GiB of files; what does not fit is named under `skipped` in the manifest.
 
 The branding is set per user under **Settings → Report branding**; a template may override the color and the footer. The logo, the color and the footer are applied when a document is downloaded; the company name is part of the text, so an existing report shows a new one after a refresh.
 

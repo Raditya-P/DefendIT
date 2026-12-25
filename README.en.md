@@ -36,12 +36,14 @@ DefendIT is an open-source, self-hosted platform for AI-assisted penetration tes
 
 | | Feature | What you get |
 |---|---|---|
-| 🤖 | **A team of agents** | The planner splits the work into subtasks and gives each to the [agent profile](backend/docs/agent_profiles.md) that fits it best. Independent work can be done by several [sub-agents](backend/docs/subagents.md) at once. |
+| 🤖 | **A team of agents** | The planner splits the work into subtasks and gives each to the [agent profile](backend/docs/agent_profiles.md) that fits it best, from web and cloud specialists to one for applications built on AI models. Independent work can be done by several [sub-agents](backend/docs/subagents.md) at once. |
 | 🧪 | **Docker sandbox** | Commands run in a separate container for each flow, with tools such as nmap, Metasploit and sqlmap. |
-| ✅ | **Checked results** | A verifier agent [compares results](backend/docs/result_checks.md) with what was really run, then confirms a finding or marks it as a false positive. |
+| ✅ | **Checked results** | A verifier agent [compares results](backend/docs/result_checks.md) with what was really run, then confirms a finding or marks it as a false positive. Four common web weaknesses can also be reproduced with fixed rules, without AI. |
+| 🚨 | **Known exploited** | Findings whose CVE is in [CISA's catalog](backend/docs/known_exploited.md) of vulnerabilities that attackers already use are marked. The catalog is updated every day. |
 | 🎯 | **Exact values** | A [miscopied](backend/docs/integrity_and_recall.md) address, hash or token is caught before it is used, and every earlier command and its output can be searched. |
 | 🗺️ | **Attack chain** | A [live graph](backend/docs/attack_chain.md) from the first open port to the access gained, with tables and a timeline. |
-| 📄 | **Findings and reports** | Findings get a CVSS 3.1 rating and a severity, and become client, technical or executive [reports](backend/docs/reports.md) in PDF, Word and Markdown under your logo, from a shipped report template or your own. |
+| 📄 | **Findings and reports** | Findings get a CVSS 3.1 rating and a severity, and become client, technical or executive [reports](backend/docs/reports.md) in PDF, Word and Markdown under your logo, from a shipped report template or your own. The shipped templates also list what was not tested. |
+| 🔁 | **Comparing flows** | [Compare a flow](backend/docs/flow_comparison.md) with an earlier one to see which findings, hosts and services are new, changed or not found this time. |
 | 🌐 | **Live browser** | A Chrome session per flow that the agents work in. You can [watch and take over](backend/docs/live_browser.md), for example to sign in. |
 | 💻 | **Your own terminal** | [Open terminals](backend/docs/terminals_and_saved_files.md) in the sandbox of a flow. Files made under `/work` are kept. |
 | 🔌 | **MCP and plugins** | Connect your own [MCP servers and plugins](backend/docs/mcp_and_plugins.md). Agents can call only the functions you tick. |
@@ -170,10 +172,10 @@ Each stack needs settings in `.env`, so read its guide first.
 |---|---|
 | Configuration | [config.md](backend/docs/config.md), [docker.md](backend/docs/docker.md), [installer.md](backend/docs/installer.md) |
 | How a flow works | [flow_execution.md](backend/docs/flow_execution.md), [controller.md](backend/docs/controller.md), [subagents.md](backend/docs/subagents.md), [agent_profiles.md](backend/docs/agent_profiles.md), [result_checks.md](backend/docs/result_checks.md) |
-| Features | [reports.md](backend/docs/reports.md), [attack_chain.md](backend/docs/attack_chain.md), [live_browser.md](backend/docs/live_browser.md), [terminals_and_saved_files.md](backend/docs/terminals_and_saved_files.md), [mcp_and_plugins.md](backend/docs/mcp_and_plugins.md) |
+| Features | [reports.md](backend/docs/reports.md), [flow_comparison.md](backend/docs/flow_comparison.md), [known_exploited.md](backend/docs/known_exploited.md), [attack_chain.md](backend/docs/attack_chain.md), [live_browser.md](backend/docs/live_browser.md), [terminals_and_saved_files.md](backend/docs/terminals_and_saved_files.md), [mcp_and_plugins.md](backend/docs/mcp_and_plugins.md) |
 | Context and memory | [chain_ast.md](backend/docs/chain_ast.md), [chain_summary.md](backend/docs/chain_summary.md), [integrity_and_recall.md](backend/docs/integrity_and_recall.md), [database.md](backend/docs/database.md) |
 | Models and prompts | [ollama.md](backend/docs/ollama.md), [gemini.md](backend/docs/gemini.md), [llms_how_to.md](backend/docs/llms_how_to.md), [prompt_engineering_defendit.md](backend/docs/prompt_engineering_defendit.md) |
-| Operations | [observability.md](backend/docs/observability.md), [langfuse.md](backend/docs/langfuse.md), [analytics_api.md](backend/docs/analytics_api.md), [dependency_advisories.md](backend/docs/dependency_advisories.md) |
+| Operations | [observability.md](backend/docs/observability.md), [langfuse.md](backend/docs/langfuse.md), [analytics_api.md](backend/docs/analytics_api.md), [dependency_advisories.md](backend/docs/dependency_advisories.md), [false_alarm_test.md](backend/docs/false_alarm_test.md) |
 
 </details>
 

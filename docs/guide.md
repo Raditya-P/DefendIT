@@ -60,11 +60,13 @@ DefendIT is an open-source, self-hosted multi-agent system for autonomous penetr
 - External Search Systems. Integration with advanced search APIs including [Tavily](https://tavily.com), [Firecrawl](https://www.firecrawl.dev), [Traversaal](https://traversaal.ai), [Perplexity](https://www.perplexity.ai), [DuckDuckGo](https://duckduckgo.com/), [Google Custom Search](https://programmablesearchengine.google.com/), [Sploitus Search](https://sploitus.com) and [SearXNG](https://searxng.org) for comprehensive information gathering.
 - Team of Specialists. Delegation system with specialized AI agents for research, development, and infrastructure tasks, enhanced with execution monitoring and optional intelligent task planning for optimal performance with smaller models.
 - Comprehensive Monitoring. Detailed logging and integration with Grafana/Prometheus for real-time system observation.
-- Findings and Reports. Verified weaknesses are recorded as findings with a CVSS rating, and turned into client, technical or executive reports in PDF, Word and Markdown under your own logo, from the templates that ship with DefendIT or your own. See [Findings and Reports](../backend/docs/reports.md).
+- Findings and Reports. Verified weaknesses are recorded as findings with a CVSS rating, and turned into client, technical or executive reports in PDF, Word and Markdown under your own logo, from the templates that ship with DefendIT or your own. The shipped templates also say what was not tested. See [Findings and Reports](../backend/docs/reports.md).
+- Known Exploited Vulnerabilities. Findings whose CVE is in CISA's catalog of vulnerabilities that attackers already use are marked, and the catalog is updated every day. See [Known Exploited Vulnerabilities](../backend/docs/known_exploited.md).
+- Flow Comparison. What a flow recorded differently from an earlier one about the same target: new, changed, or not found this time. See [Comparing Two Flows](../backend/docs/flow_comparison.md).
 - Attack Chain. A live graph of what a flow found out about its target, from the first open port to the access gained, with views, tables and a timeline. See [Attack Chain](../backend/docs/attack_chain.md).
 - Live Browser. A Chrome session per flow that the agents work in and that you watch and take part in, for example to sign in. See [Live Browser](../backend/docs/live_browser.md).
 - MCP Servers and Plugins. Agents call the functions you allow on your own MCP servers, and open the skills of plugins in the open Agent Plugins format. See [MCP Servers and Plugins](../backend/docs/mcp_and_plugins.md).
-- Agent Profiles. The planner gives each subtask to the agent that fits it, from a built-in library of specialists, your own profiles or those of plugins. See [Agent Profiles](../backend/docs/agent_profiles.md).
+- Agent Profiles. The planner gives each subtask to the agent that fits it, from a built-in library of specialists (one of them for applications built on AI models), your own profiles or those of plugins. See [Agent Profiles](../backend/docs/agent_profiles.md).
 - Sub-agents. The agent of a subtask splits independent work between several agents that run at the same time, up to a limit you set per flow. See [Sub-agents](../backend/docs/subagents.md).
 - Checked Results. A verifier agent compares the result of every subtask with what was really run, sends it back once if something is missing, and confirms or rejects its findings. See [Checked Results](../backend/docs/result_checks.md).
 - Run Settings. A time budget, the size of the plan, the number of sub-agents and the amount of context, set per installation and per flow. See [Run Settings](../backend/docs/config.md#run-settings).
@@ -494,6 +496,7 @@ DefendIT includes sophisticated multi-layered agent supervision mechanisms to en
 ### Checked Results
 - **What it does**: When an agent reports a subtask as done, a verifier with the model settings of the adviser compares the claim with the recorded commands and their output before it counts
 - **What follows**: A result that does not hold is sent back once with the problems; if the second one does not hold either, it is kept with a note. Findings of the subtask are marked as confirmed or false positive
+- **Without a model**: The verifier can reproduce an open redirect, script injection, path traversal or database error with fixed rules, which repeat the request and compare it with a harmless one. See [Checked Results](../backend/docs/result_checks.md)
 - **Configurable**: On by default (`AGENT_VERIFY_RESULTS=true`), and per flow in the run settings
 
 **Performance Impact**: One short agent run of up to 15 tool calls per subtask, two if the result is sent back
@@ -1107,7 +1110,7 @@ After submitting the flow, DefendIT opens the flow page automatically.
 - Open the **Shell** tab to work in the sandbox yourself, beside the agents
 - Open **Run settings** beside the message box to change the time budget and the other limits of the flow
 
-Weaknesses the agents verify appear on the **Findings** tab of the flow as they are recorded. There you can correct them or mark them as false positives, and on the **Reports** tab you can turn them into a report for a client, for engineers or for leadership. See [Findings and Reports](../backend/docs/reports.md).
+Weaknesses the agents verify appear on the **Findings** tab of the flow as they are recorded. There you can correct them or mark them as false positives, and on the **Reports** tab you can turn them into a report for a client, for engineers or for leadership. See [Findings and Reports](../backend/docs/reports.md). **Compare with an earlier flow** on the **Findings** tab shows what is different from an earlier test of the same target.
 
 For the transcript of the flow, use the **Report** menu on the flow page to:
 
@@ -3684,6 +3687,10 @@ simple_json:
 7. **Deploy optimal configuration**: Use in production with your optimized setup
 
 This tool helps ensure your AI agents are using the most effective models for their specific tasks, improving reliability while optimizing costs.
+
+### Measuring False Alarms
+
+`ctester` tells whether a model can drive the agents, not whether its findings are right. `fptester` does: it serves a small practice app with known weaknesses and harmless look-alikes, and scores the findings of a flow on it. See [False-Alarm Test](../backend/docs/false_alarm_test.md).
 
 ## Embedding Configuration and Testing
 

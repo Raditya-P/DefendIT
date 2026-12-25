@@ -199,6 +199,8 @@ whether or not the product removed anything. Wait for the dialog to leave
 it — proven here by unwiring `flowFileDeleted` from `subscriptionToCacheFieldMap`, which the
 spec only noticed once that wait was in place.
 
+On the `local` tier a request that is open while a sandbox is removed fails in the page with `TypeError: Failed to fetch`, and the trace names `net::ERR_NETWORK_CHANGED`: removing a container changes the networks of the Docker host, and Chromium on that host then drops its open requests, although the backend answers them. Finishing and deleting a flow do this. Send such a request with `page.request`, which does not go through the page, or drive it through the interface, which asks the backend what became of the flow.
+
 A test failing with `every API call the app made must have a cassette entry`
 means the app issued a request the cassette does not cover — the failure lists
 the exact method/operation. Add the missing entry to the spec's cassette.

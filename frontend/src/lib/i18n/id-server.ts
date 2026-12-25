@@ -7,6 +7,7 @@ export const serverTexts: Record<string, string> = {
     'admin required': 'butuh akses admin',
     'a filter value does not fit its field': 'nilai filter tidak sesuai dengan field-nya',
     Agents: 'Agent',
+    'AI application tester': 'Penguji aplikasi AI',
     'Analyzes binaries and firmware to find secrets, protocols and vulnerabilities.':
         'Menganalisis binary dan firmware untuk menemukan secret, protokol, dan kerentanan.',
     'anonymizer is not available': 'anonymizer tidak tersedia',
@@ -214,6 +215,8 @@ export const serverTexts: Record<string, string> = {
     'Techniques, groups, software and mitigations of the ATT&CK knowledge base. The data is part of the gateway, so nothing leaves it.':
         'Technique, group, software, dan mitigasi dari knowledge base ATT&CK. Datanya ada di dalam gateway, jadi tidak ada yang keluar dari sana.',
     'terminal not found': 'terminal tidak ditemukan',
+    'Tests chatbots, assistants and agents built on language models: prompt injection, data leaks, misuse of tools, unsafe output and runaway cost.':
+        'Menguji chatbot, asisten, dan agent berbasis language model: prompt injection, kebocoran data, penyalahgunaan tool, output yang tidak aman, dan biaya yang tidak terkendali.',
     'Tests container images, runtimes and clusters: escapes, RBAC, secrets, network policy and exposed APIs.':
         'Menguji container image, runtime, dan cluster: container escape, RBAC, secret, network policy, dan API yang terekspos.',
     'Tests database servers: access control, default accounts, privileges, encryption and dangerous features.':

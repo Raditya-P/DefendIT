@@ -84,19 +84,10 @@ test.describe('real backend shell and saved files', { tag: '@real' }, () => {
         await expect(page.getByText('No open terminals')).toBeVisible();
 
         // Finishing the flow removes its sandbox; what was saved stays.
-        const flowId = new URL(page.url()).pathname.match(/\d+/)?.[0] ?? '';
-
-        await page.evaluate(async (id) => {
-            await fetch('/api/v1/graphql', {
-                body: JSON.stringify({
-                    query: 'mutation ($flowId: ID!) { finishFlow(flowId: $flowId) }',
-                    variables: { flowId: id },
-                }),
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                method: 'POST',
-            });
-        }, flowId);
+        await page.getByRole('button', { name: 'Flow actions' }).click();
+        await page.getByRole('menuitem', { name: 'Finish' }).click();
+        // Also when the browser lost the answer because the networks of the host changed.
+        await expect(page.getByText('Flow finished successfully')).toBeVisible({ timeout: 60_000 });
         await expect(page.getByText('The sandbox is not running')).toBeVisible({ timeout: 90_000 });
         await openSavedFile(page, 'notes', 'hand.txt');
         await expect(page.getByRole('dialog').getByText('E2E_BY_HAND')).toBeVisible();

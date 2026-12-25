@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useSubscription } from '@apollo/client/react';
+import { useApolloClient, useMutation, useQuery, useSubscription } from '@apollo/client/react';
 import { createContext, useCallback, useContext, useMemo } from 'react';
 import { toast } from 'sonner';
 
@@ -15,11 +15,15 @@ import {
     FlowDeletedDocument,
     FlowsDocument,
     FlowUpdatedDocument,
+    StatusType,
 } from '@/graphql/types';
 import { t } from '@/lib/i18n';
 import { Log } from '@/lib/log';
 
 export type Flow = FlowFragmentFragment;
+
+const LOST_ANSWER_CHECKS = 10;
+const LOST_ANSWER_CHECK_INTERVAL_MS = 2000;
 
 interface FlowsContextValue {
     createFlow: (values: FlowFormValues, runSettings?: RunSettingsValues) => Promise<null | string>;
@@ -63,6 +67,36 @@ export function FlowsProvider({ children }: FlowsProviderProps) {
     const [createAssistantMutation] = useMutation(CreateAssistantDocument);
     const [deleteFlowMutation] = useMutation(DeleteFlowDocument);
     const [finishFlowMutation] = useMutation(FinishFlowDocument);
+
+    const client = useApolloClient();
+
+    // Removing a sandbox changes the networks of the Docker host, and Chrome on that host then drops
+    // the requests it has open. The server still carries them out, so its records decide.
+    const isDoneWithoutAnswer = useCallback(
+        async (error: unknown, isDone: (flows: Flow[]) => boolean) => {
+            // What fetch rejects with when no answer came.
+            if (!(error instanceof TypeError)) {
+                return false;
+            }
+
+            for (let check = 0; check < LOST_ANSWER_CHECKS; check += 1) {
+                await new Promise((resolve) => setTimeout(resolve, LOST_ANSWER_CHECK_INTERVAL_MS));
+
+                try {
+                    const { data } = await client.query({ fetchPolicy: 'no-cache', query: FlowsDocument });
+
+                    if (data?.flows && isDone(data.flows)) {
+                        return true;
+                    }
+                } catch {
+                    Log.warn('Could not check what became of the flow');
+                }
+            }
+
+            return false;
+        },
+        [client],
+    );
 
     const createFlow = useCallback(
         async (values: FlowFormValues, runSettings?: RunSettingsValues) => {
@@ -164,6 +198,10 @@ export function FlowsProvider({ children }: FlowsProviderProps) {
             try {
                 await deleteFlowMutation({
                     variables: { flowId },
+                }).catch(async (error: unknown) => {
+                    if (!(await isDoneWithoutAnswer(error, (current) => current.every(({ id }) => id !== flowId)))) {
+                        throw error;
+                    }
                 });
 
                 toast.success(t('Flow deleted successfully'), {
@@ -184,7 +222,7 @@ export function FlowsProvider({ children }: FlowsProviderProps) {
                 return false;
             }
         },
-        [deleteFlowMutation],
+        [deleteFlowMutation, isDoneWithoutAnswer],
     );
 
     const finishFlow = useCallback(
@@ -204,6 +242,13 @@ export function FlowsProvider({ children }: FlowsProviderProps) {
             try {
                 await finishFlowMutation({
                     variables: { flowId },
+                }).catch(async (error: unknown) => {
+                    const isFinished = (current: Flow[]) =>
+                        current.some(({ id, status }) => id === flowId && status === StatusType.Finished);
+
+                    if (!(await isDoneWithoutAnswer(error, isFinished))) {
+                        throw error;
+                    }
                 });
 
                 toast.success(t('Flow finished successfully'), {
@@ -224,7 +269,7 @@ export function FlowsProvider({ children }: FlowsProviderProps) {
                 return false;
             }
         },
-        [finishFlowMutation],
+        [finishFlowMutation, isDoneWithoutAnswer],
     );
 
     const value = useMemo(

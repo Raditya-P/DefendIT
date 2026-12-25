@@ -13,21 +13,14 @@ interface Flow {
     title: string;
 }
 
-const call = <T>(page: Page, method: string, path: string, body?: unknown): Promise<Answer<T>> =>
-    page.evaluate(
-        async ({ body, method, path }) => {
-            const response = await fetch(`/api/v1${path}`, {
-                body: body === undefined ? undefined : JSON.stringify(body),
-                credentials: 'include',
-                headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-                method,
-            });
-            const { code, data } = await response.json();
+// Sent from outside the page: finishing a flow removes its sandbox, which changes the networks of the
+// Docker host, and Chromium on that host answers its open requests with ERR_NETWORK_CHANGED.
+const call = async <T>(page: Page, method: string, path: string, body?: unknown): Promise<Answer<T>> => {
+    const response = await page.request.fetch(`/api/v1${path}`, { data: body, method, timeout: 60_000 });
+    const { code, data } = await response.json();
 
-            return { code, data, status: response.status };
-        },
-        { body, method, path },
-    );
+    return { code, data, status: response.status() };
+};
 
 const everything = '?page=1&pageSize=-1&type=init';
 

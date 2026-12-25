@@ -6,8 +6,8 @@ import { ReportStatus, ResultType } from '@/graphql/types';
 
 import { expect, test } from '../../fixtures/test.ts';
 import { expectCleanPage } from '../../helpers/errors.ts';
-import { flowTabsCassette } from '../../mocks/cassettes/flows.ts';
-import { FINDING_TITLE, makeFinding, makeReport, REPORT_TITLE } from '../../mocks/cassettes/reports.ts';
+import { FLOW_A, flowTabsCassette, makeFlow } from '../../mocks/cassettes/flows.ts';
+import { FINDING_TITLE, flowComparison, makeFinding, makeReport, REPORT_TITLE } from '../../mocks/cassettes/reports.ts';
 
 const streamed = (data: object) => ({ delayMs: 60, payload: { data } });
 
@@ -77,6 +77,36 @@ test.describe('findings and reports of a flow', { tag: '@flows' }, () => {
 
             await expect(page.getByText('E2E finding of an agent')).toBeVisible();
             await expect(page.getByRole('group', { name: 'Findings by severity' })).toHaveText('2 Critical1 Low');
+
+            expectCleanPage(pageErrorLog);
+        });
+    });
+
+    test.describe('a comparison with an earlier flow', () => {
+        test.use({
+            cassette: flowTabsCassette({
+                queries: {
+                    flowComparison: [{ data: flowComparison, variables: { earlierFlowId: '3', flowId: '5' } }],
+                    flows: [{ data: { flows: [FLOW_A, makeFlow('3', 'E2E earlier flow')] } }],
+                },
+            }),
+        });
+
+        test('shows what changed since', async ({ page, pageErrorLog }) => {
+            await page.goto('/flows/5?tab=findings');
+            await page.getByRole('button', { name: 'Compare with an earlier flow' }).click();
+            const dialog = page.getByRole('dialog');
+            await expect(dialog.getByRole('option')).toHaveCount(1);
+            await dialog.getByRole('option', { name: 'E2E earlier flow' }).click();
+
+            const findings = dialog.getByRole('region', { exact: true, name: 'Findings' });
+            await expect(findings.getByRole('region', { name: 'New (1)' })).toContainText(FINDING_TITLE);
+            await expect(findings.getByRole('region', { name: 'Not found this time (1)' })).toContainText(
+                'E2E weak password',
+            );
+            await expect(dialog.getByRole('region', { name: 'Hosts, services and endpoints' })).toContainText(
+                '10.0.0.5:22/tcp',
+            );
 
             expectCleanPage(pageErrorLog);
         });

@@ -212,10 +212,31 @@ type AttackNode struct {
 	UpdatedAt  time.Time            `json:"updatedAt"`
 }
 
+type AttackNodeChange struct {
+	Node       *AttackNode             `json:"node"`
+	Properties []*AttackPropertyChange `json:"properties"`
+}
+
+type AttackNodeComparison struct {
+	New            []*AttackNode       `json:"new"`
+	NotFound       []*AttackNode       `json:"notFound"`
+	Changed        []*AttackNodeChange `json:"changed"`
+	NewTotal       int                 `json:"newTotal"`
+	NotFoundTotal  int                 `json:"notFoundTotal"`
+	ChangedTotal   int                 `json:"changedTotal"`
+	UnchangedTotal int                 `json:"unchangedTotal"`
+}
+
 type AttackNodeVersion struct {
 	At         time.Time      `json:"at"`
 	Label      string         `json:"label"`
 	Properties map[string]any `json:"properties"`
+}
+
+type AttackPropertyChange struct {
+	Name   string `json:"name"`
+	Before string `json:"before"`
+	After  string `json:"after"`
 }
 
 type CreateAPITokenInput struct {
@@ -313,6 +334,21 @@ type Finding struct {
 	UpdatedAt      time.Time         `json:"updatedAt"`
 }
 
+type FindingChange struct {
+	Before *Finding `json:"before"`
+	After  *Finding `json:"after"`
+}
+
+type FindingComparison struct {
+	New            []*Finding       `json:"new"`
+	NotFound       []*Finding       `json:"notFound"`
+	Changed        []*FindingChange `json:"changed"`
+	NewTotal       int              `json:"newTotal"`
+	NotFoundTotal  int              `json:"notFoundTotal"`
+	ChangedTotal   int              `json:"changedTotal"`
+	UnchangedTotal int              `json:"unchangedTotal"`
+}
+
 type Flow struct {
 	ID          int64            `json:"id"`
 	UserID      int64            `json:"userId"`
@@ -328,6 +364,11 @@ type Flow struct {
 type FlowAssistant struct {
 	Flow      *Flow      `json:"flow"`
 	Assistant *Assistant `json:"assistant"`
+}
+
+type FlowComparison struct {
+	Findings    *FindingComparison    `json:"findings"`
+	AttackNodes *AttackNodeComparison `json:"attackNodes"`
 }
 
 type FlowExecutionStats struct {
@@ -2511,6 +2552,7 @@ const (
 	ReportBlockRemediationPlan ReportBlock = "remediation_plan"
 	ReportBlockSeverityScale   ReportBlock = "severity_scale"
 	ReportBlockWork            ReportBlock = "work"
+	ReportBlockCoverage        ReportBlock = "coverage"
 	ReportBlockEvidence        ReportBlock = "evidence"
 )
 
@@ -2522,12 +2564,13 @@ var AllReportBlock = []ReportBlock{
 	ReportBlockRemediationPlan,
 	ReportBlockSeverityScale,
 	ReportBlockWork,
+	ReportBlockCoverage,
 	ReportBlockEvidence,
 }
 
 func (e ReportBlock) IsValid() bool {
 	switch e {
-	case ReportBlockContents, ReportBlockOverview, ReportBlockFindingList, ReportBlockFindings, ReportBlockRemediationPlan, ReportBlockSeverityScale, ReportBlockWork, ReportBlockEvidence:
+	case ReportBlockContents, ReportBlockOverview, ReportBlockFindingList, ReportBlockFindings, ReportBlockRemediationPlan, ReportBlockSeverityScale, ReportBlockWork, ReportBlockCoverage, ReportBlockEvidence:
 		return true
 	}
 	return false

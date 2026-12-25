@@ -39,3 +39,5 @@ The **Attack chain** tab of a flow updates while the flow works. It offers five 
 ## API
 
 GraphQL has the query `attackChain`, the mutation `readAttackChain`, and the subscription `attackChainChanged`, which signals at most once a second that the chain is to be asked for again. All three follow the owner of the flow, as findings do.
+
+What two flows recorded differently about their target is described in [Comparing Two Flows](flow_comparison.md).

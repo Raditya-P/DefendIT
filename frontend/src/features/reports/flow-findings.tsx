@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react';
+import { GitCompareArrows, ShieldAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -8,6 +8,7 @@ import ConfirmationDialog from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
 import { LoadingState } from '@/components/shared/loading-state';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { FindingStatus } from '@/graphql/types';
 import { t } from '@/lib/i18n';
@@ -15,6 +16,7 @@ import { useFlow } from '@/providers/flow-provider';
 
 import { FindingCard } from './finding-card';
 import { FindingFormDialog } from './finding-form-dialog';
+import { FlowComparisonDialog } from './flow-comparison-dialog';
 import { SEVERITIES, severityLabels } from './report-labels';
 import { useFindings } from './use-findings';
 
@@ -23,6 +25,7 @@ function FlowFindings() {
     const { deleteFinding, error, findings, isLoading, refetch, updateFinding } = useFindings(flowId);
     const [editing, setEditing] = useState<FindingFragmentFragment | null>(null);
     const [deleting, setDeleting] = useState<FindingFragmentFragment | null>(null);
+    const [isComparing, setIsComparing] = useState(false);
 
     const counts = useMemo(() => {
         const reported = findings.filter((finding) => finding.status !== FindingStatus.FalsePositive);
@@ -62,6 +65,16 @@ function FlowFindings() {
 
     return (
         <div className="flex flex-col gap-4 pb-4">
+            <Button
+                className="self-start"
+                onClick={() => setIsComparing(true)}
+                size="sm"
+                variant="outline"
+            >
+                <GitCompareArrows />
+                {t('Compare with an earlier flow')}
+            </Button>
+
             {counts.length > 0 && (
                 <div
                     aria-label={t('Findings by severity')}
@@ -104,6 +117,13 @@ function FlowFindings() {
                 </Empty>
             )}
 
+            {flowId && (
+                <FlowComparisonDialog
+                    flowId={flowId}
+                    isOpen={isComparing}
+                    onClose={() => setIsComparing(false)}
+                />
+            )}
             <FindingFormDialog
                 finding={editing}
                 onClose={() => setEditing(null)}

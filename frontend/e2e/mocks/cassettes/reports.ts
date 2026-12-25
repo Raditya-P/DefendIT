@@ -3,6 +3,7 @@ import type { ResultOf } from '@graphql-typed-document-node/core';
 import type {
     FindingFragmentFragment,
     FindingsDocument,
+    FlowComparisonDocument,
     FlowReportFragmentFragment,
     FlowReportsDocument,
     ReportBrandingDocument,
@@ -12,6 +13,7 @@ import type {
 } from '@/graphql/types';
 
 import {
+    AttackNodeKind,
     FindingSeverity,
     FindingSource,
     FindingStatus,
@@ -147,6 +149,42 @@ const findings: ResultOf<typeof FindingsDocument> = {
             title: 'E2E directory listing',
         }),
     ],
+};
+
+const compared = ({ id, severity, status, target, title }: FindingFragmentFragment) =>
+    entity('Finding', { id, severity, status, target, title });
+
+export const flowComparison: ResultOf<typeof FlowComparisonDocument> = {
+    flowComparison: entity('FlowComparison', {
+        attackNodes: entity('AttackNodeComparison', {
+            changed: [
+                entity('AttackNodeChange', {
+                    node: entity('AttackNode', {
+                        id: '22',
+                        key: '10.0.0.5:22/tcp',
+                        kind: AttackNodeKind.Port,
+                        properties: { state: 'closed' },
+                    }),
+                    properties: [entity('AttackPropertyChange', { after: 'closed', before: 'open', name: 'state' })],
+                }),
+            ],
+            changedTotal: 1,
+            new: [],
+            newTotal: 0,
+            notFound: [],
+            notFoundTotal: 0,
+            unchangedTotal: 2,
+        }),
+        findings: entity('FindingComparison', {
+            changed: [],
+            changedTotal: 0,
+            new: [compared(makeFinding())],
+            newTotal: 1,
+            notFound: [compared(makeFinding({ id: '31', title: 'E2E weak password' }))],
+            notFoundTotal: 1,
+            unchangedTotal: 1,
+        }),
+    }),
 };
 
 const flowReports: ResultOf<typeof FlowReportsDocument> = { flowReports: [makeReport()] };

@@ -516,6 +516,7 @@ enum ReportBlock {
   remediation_plan
   severity_scale
   work
+  coverage
   evidence
 }
 
@@ -675,6 +676,50 @@ type AttackChain {
   edges: [AttackEdge!]!
   reading: Boolean!
   readError: String!
+}
+
+type FindingChange {
+  before: Finding!
+  after: Finding!
+}
+
+# A finding that every flow holding it calls a false positive is left out; a list ends after 200, its total does not
+type FindingComparison {
+  new: [Finding!]!
+  notFound: [Finding!]!
+  changed: [FindingChange!]!
+  newTotal: Int!
+  notFoundTotal: Int!
+  changedTotal: Int!
+  unchangedTotal: Int!
+}
+
+type AttackPropertyChange {
+  name: String!
+  before: String!
+  after: String!
+}
+
+type AttackNodeChange {
+  node: AttackNode!
+  properties: [AttackPropertyChange!]!
+}
+
+# Covers host, port, service, web_app and endpoint; a list ends after 200, its total does not
+type AttackNodeComparison {
+  new: [AttackNode!]!
+  notFound: [AttackNode!]!
+  changed: [AttackNodeChange!]!
+  newTotal: Int!
+  notFoundTotal: Int!
+  changedTotal: Int!
+  unchangedTotal: Int!
+}
+
+# What the later flow did not find may still be there: it may not have looked
+type FlowComparison {
+  findings: FindingComparison!
+  attackNodes: AttackNodeComparison!
 }
 
 # The chain of the flow changed; sent at most once a second
@@ -1523,6 +1568,7 @@ type Query {
   toolCallLogs(flowId: ID!): [ToolCallLog!]
   findings(flowId: ID!): [Finding!]!
   attackChain(flowId: ID!): AttackChain!
+  flowComparison(flowId: ID!, earlierFlowId: ID!): FlowComparison!
   flowReports(flowId: ID!): [FlowReport!]!
   reportBranding: ReportBranding!
   reportTemplates: [ReportTemplateDefinition!]!

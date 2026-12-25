@@ -372,6 +372,7 @@ export enum ReasoningMode {
 
 export enum ReportBlock {
     Contents = 'contents',
+    Coverage = 'coverage',
     Evidence = 'evidence',
     FindingList = 'finding_list',
     Findings = 'findings',
@@ -669,6 +670,22 @@ export type FindingFragmentFragment = {
     edited: boolean;
     createdAt: string;
     updatedAt: string;
+    knownExploited: Array<{ cve: string; listedOn: string; ransomware: boolean }>;
+};
+
+export type ComparedFindingFragmentFragment = {
+    id: string;
+    title: string;
+    severity: FindingSeverity;
+    status: FindingStatus;
+    target: string;
+};
+
+export type ComparedNodeFragmentFragment = {
+    id: string;
+    kind: AttackNodeKind;
+    key: string;
+    properties: Record<string, unknown>;
 };
 
 export type FlowReportFragmentFragment = {
@@ -1254,6 +1271,37 @@ export type FindingsQueryVariables = Exact<{
 }>;
 
 export type FindingsQuery = { findings: Array<FindingFragmentFragment> };
+
+export type FlowComparisonQueryVariables = Exact<{
+    flowId: string | number;
+    earlierFlowId: string | number;
+}>;
+
+export type FlowComparisonQuery = {
+    flowComparison: {
+        findings: {
+            newTotal: number;
+            notFoundTotal: number;
+            changedTotal: number;
+            unchangedTotal: number;
+            new: Array<ComparedFindingFragmentFragment>;
+            notFound: Array<ComparedFindingFragmentFragment>;
+            changed: Array<{ before: ComparedFindingFragmentFragment; after: ComparedFindingFragmentFragment }>;
+        };
+        attackNodes: {
+            newTotal: number;
+            notFoundTotal: number;
+            changedTotal: number;
+            unchangedTotal: number;
+            new: Array<ComparedNodeFragmentFragment>;
+            notFound: Array<ComparedNodeFragmentFragment>;
+            changed: Array<{
+                node: ComparedNodeFragmentFragment;
+                properties: Array<{ name: string; before: string; after: string }>;
+            }>;
+        };
+    };
+};
 
 export type FlowReportsQueryVariables = Exact<{
     flowId: string | number;
@@ -2466,6 +2514,18 @@ export const FindingFragmentFragmentDoc = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
@@ -2474,6 +2534,45 @@ export const FindingFragmentFragmentDoc = {
         },
     ],
 } as unknown as DocumentNode<FindingFragmentFragment, unknown>;
+export const ComparedFindingFragmentFragmentDoc = {
+    kind: 'Document',
+    definitions: [
+        {
+            kind: 'FragmentDefinition',
+            name: { kind: 'Name', value: 'comparedFindingFragment' },
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Finding' } },
+            selectionSet: {
+                kind: 'SelectionSet',
+                selections: [
+                    { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'severity' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'target' } },
+                ],
+            },
+        },
+    ],
+} as unknown as DocumentNode<ComparedFindingFragmentFragment, unknown>;
+export const ComparedNodeFragmentFragmentDoc = {
+    kind: 'Document',
+    definitions: [
+        {
+            kind: 'FragmentDefinition',
+            name: { kind: 'Name', value: 'comparedNodeFragment' },
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'AttackNode' } },
+            selectionSet: {
+                kind: 'SelectionSet',
+                selections: [
+                    { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'properties' } },
+                ],
+            },
+        },
+    ],
+} as unknown as DocumentNode<ComparedNodeFragmentFragment, unknown>;
 export const FlowReportFragmentFragmentDoc = {
     kind: 'Document',
     definitions: [
@@ -6906,6 +7005,18 @@ export const FindingsDocument = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
@@ -6914,6 +7025,248 @@ export const FindingsDocument = {
         },
     ],
 } as unknown as DocumentNode<FindingsQuery, FindingsQueryVariables>;
+export const FlowComparisonDocument = {
+    kind: 'Document',
+    definitions: [
+        {
+            kind: 'OperationDefinition',
+            operation: 'query',
+            name: { kind: 'Name', value: 'flowComparison' },
+            variableDefinitions: [
+                {
+                    kind: 'VariableDefinition',
+                    variable: { kind: 'Variable', name: { kind: 'Name', value: 'flowId' } },
+                    type: { kind: 'NonNullType', type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } } },
+                },
+                {
+                    kind: 'VariableDefinition',
+                    variable: { kind: 'Variable', name: { kind: 'Name', value: 'earlierFlowId' } },
+                    type: { kind: 'NonNullType', type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } } },
+                },
+            ],
+            selectionSet: {
+                kind: 'SelectionSet',
+                selections: [
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'flowComparison' },
+                        arguments: [
+                            {
+                                kind: 'Argument',
+                                name: { kind: 'Name', value: 'flowId' },
+                                value: { kind: 'Variable', name: { kind: 'Name', value: 'flowId' } },
+                            },
+                            {
+                                kind: 'Argument',
+                                name: { kind: 'Name', value: 'earlierFlowId' },
+                                value: { kind: 'Variable', name: { kind: 'Name', value: 'earlierFlowId' } },
+                            },
+                        ],
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'findings' },
+                                    selectionSet: {
+                                        kind: 'SelectionSet',
+                                        selections: [
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'new' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'FragmentSpread',
+                                                            name: { kind: 'Name', value: 'comparedFindingFragment' },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'notFound' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'FragmentSpread',
+                                                            name: { kind: 'Name', value: 'comparedFindingFragment' },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'changed' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'Field',
+                                                            name: { kind: 'Name', value: 'before' },
+                                                            selectionSet: {
+                                                                kind: 'SelectionSet',
+                                                                selections: [
+                                                                    {
+                                                                        kind: 'FragmentSpread',
+                                                                        name: {
+                                                                            kind: 'Name',
+                                                                            value: 'comparedFindingFragment',
+                                                                        },
+                                                                    },
+                                                                ],
+                                                            },
+                                                        },
+                                                        {
+                                                            kind: 'Field',
+                                                            name: { kind: 'Name', value: 'after' },
+                                                            selectionSet: {
+                                                                kind: 'SelectionSet',
+                                                                selections: [
+                                                                    {
+                                                                        kind: 'FragmentSpread',
+                                                                        name: {
+                                                                            kind: 'Name',
+                                                                            value: 'comparedFindingFragment',
+                                                                        },
+                                                                    },
+                                                                ],
+                                                            },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'newTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'notFoundTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'changedTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'unchangedTotal' } },
+                                        ],
+                                    },
+                                },
+                                {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'attackNodes' },
+                                    selectionSet: {
+                                        kind: 'SelectionSet',
+                                        selections: [
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'new' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'FragmentSpread',
+                                                            name: { kind: 'Name', value: 'comparedNodeFragment' },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'notFound' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'FragmentSpread',
+                                                            name: { kind: 'Name', value: 'comparedNodeFragment' },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                kind: 'Field',
+                                                name: { kind: 'Name', value: 'changed' },
+                                                selectionSet: {
+                                                    kind: 'SelectionSet',
+                                                    selections: [
+                                                        {
+                                                            kind: 'Field',
+                                                            name: { kind: 'Name', value: 'node' },
+                                                            selectionSet: {
+                                                                kind: 'SelectionSet',
+                                                                selections: [
+                                                                    {
+                                                                        kind: 'FragmentSpread',
+                                                                        name: {
+                                                                            kind: 'Name',
+                                                                            value: 'comparedNodeFragment',
+                                                                        },
+                                                                    },
+                                                                ],
+                                                            },
+                                                        },
+                                                        {
+                                                            kind: 'Field',
+                                                            name: { kind: 'Name', value: 'properties' },
+                                                            selectionSet: {
+                                                                kind: 'SelectionSet',
+                                                                selections: [
+                                                                    {
+                                                                        kind: 'Field',
+                                                                        name: { kind: 'Name', value: 'name' },
+                                                                    },
+                                                                    {
+                                                                        kind: 'Field',
+                                                                        name: { kind: 'Name', value: 'before' },
+                                                                    },
+                                                                    {
+                                                                        kind: 'Field',
+                                                                        name: { kind: 'Name', value: 'after' },
+                                                                    },
+                                                                ],
+                                                            },
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'newTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'notFoundTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'changedTotal' } },
+                                            { kind: 'Field', name: { kind: 'Name', value: 'unchangedTotal' } },
+                                        ],
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            },
+        },
+        {
+            kind: 'FragmentDefinition',
+            name: { kind: 'Name', value: 'comparedFindingFragment' },
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Finding' } },
+            selectionSet: {
+                kind: 'SelectionSet',
+                selections: [
+                    { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'severity' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'target' } },
+                ],
+            },
+        },
+        {
+            kind: 'FragmentDefinition',
+            name: { kind: 'Name', value: 'comparedNodeFragment' },
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'AttackNode' } },
+            selectionSet: {
+                kind: 'SelectionSet',
+                selections: [
+                    { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                    { kind: 'Field', name: { kind: 'Name', value: 'properties' } },
+                ],
+            },
+        },
+    ],
+} as unknown as DocumentNode<FlowComparisonQuery, FlowComparisonQueryVariables>;
 export const FlowReportsDocument = {
     kind: 'Document',
     definitions: [
@@ -10166,6 +10519,18 @@ export const UpdateFindingDocument = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
@@ -14760,6 +15125,18 @@ export const FindingAddedDocument = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
@@ -14825,6 +15202,18 @@ export const FindingUpdatedDocument = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
@@ -14890,6 +15279,18 @@ export const FindingDeletedDocument = {
                     { kind: 'Field', name: { kind: 'Name', value: 'proofOfConcept' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'impact' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'remediation' } },
+                    {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'knownExploited' },
+                        selectionSet: {
+                            kind: 'SelectionSet',
+                            selections: [
+                                { kind: 'Field', name: { kind: 'Name', value: 'cve' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'listedOn' } },
+                                { kind: 'Field', name: { kind: 'Name', value: 'ransomware' } },
+                            ],
+                        },
+                    },
                     { kind: 'Field', name: { kind: 'Name', value: 'edited' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },

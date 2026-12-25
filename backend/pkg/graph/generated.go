@@ -231,10 +231,31 @@ type ComplexityRoot struct {
 		UpdatedAt  func(childComplexity int) int
 	}
 
+	AttackNodeChange struct {
+		Node       func(childComplexity int) int
+		Properties func(childComplexity int) int
+	}
+
+	AttackNodeComparison struct {
+		Changed        func(childComplexity int) int
+		ChangedTotal   func(childComplexity int) int
+		New            func(childComplexity int) int
+		NewTotal       func(childComplexity int) int
+		NotFound       func(childComplexity int) int
+		NotFoundTotal  func(childComplexity int) int
+		UnchangedTotal func(childComplexity int) int
+	}
+
 	AttackNodeVersion struct {
 		At         func(childComplexity int) int
 		Label      func(childComplexity int) int
 		Properties func(childComplexity int) int
+	}
+
+	AttackPropertyChange struct {
+		After  func(childComplexity int) int
+		Before func(childComplexity int) int
+		Name   func(childComplexity int) int
 	}
 
 	DailyFlowsStats struct {
@@ -303,6 +324,21 @@ type ComplexityRoot struct {
 		UpdatedAt      func(childComplexity int) int
 	}
 
+	FindingChange struct {
+		After  func(childComplexity int) int
+		Before func(childComplexity int) int
+	}
+
+	FindingComparison struct {
+		Changed        func(childComplexity int) int
+		ChangedTotal   func(childComplexity int) int
+		New            func(childComplexity int) int
+		NewTotal       func(childComplexity int) int
+		NotFound       func(childComplexity int) int
+		NotFoundTotal  func(childComplexity int) int
+		UnchangedTotal func(childComplexity int) int
+	}
+
 	Flow struct {
 		CreatedAt   func(childComplexity int) int
 		ID          func(childComplexity int) int
@@ -318,6 +354,11 @@ type ComplexityRoot struct {
 	FlowAssistant struct {
 		Assistant func(childComplexity int) int
 		Flow      func(childComplexity int) int
+	}
+
+	FlowComparison struct {
+		AttackNodes func(childComplexity int) int
+		Findings    func(childComplexity int) int
 	}
 
 	FlowExecutionStats struct {
@@ -711,6 +752,7 @@ type ComplexityRoot struct {
 		ExportReportTemplate            func(childComplexity int, templateID int64) int
 		Findings                        func(childComplexity int, flowID int64) int
 		Flow                            func(childComplexity int, flowID int64) int
+		FlowComparison                  func(childComplexity int, flowID int64, earlierFlowID int64) int
 		FlowFiles                       func(childComplexity int, flowID int64) int
 		FlowReports                     func(childComplexity int, flowID int64) int
 		FlowStatsByFlow                 func(childComplexity int, flowID int64) int
@@ -1137,6 +1179,7 @@ type QueryResolver interface {
 	ToolCallLogs(ctx context.Context, flowID int64) ([]*model.ToolCallLog, error)
 	Findings(ctx context.Context, flowID int64) ([]*model.Finding, error)
 	AttackChain(ctx context.Context, flowID int64) (*model.AttackChain, error)
+	FlowComparison(ctx context.Context, flowID int64, earlierFlowID int64) (*model.FlowComparison, error)
 	FlowReports(ctx context.Context, flowID int64) ([]*model.FlowReport, error)
 	ReportBranding(ctx context.Context) (*model.ReportBranding, error)
 	ReportTemplates(ctx context.Context) ([]*model.ReportTemplateDefinition, error)
@@ -2086,6 +2129,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AttackNode.UpdatedAt(childComplexity), true
 
+	case "AttackNodeChange.node":
+		if e.ComplexityRoot.AttackNodeChange.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeChange.Node(childComplexity), true
+	case "AttackNodeChange.properties":
+		if e.ComplexityRoot.AttackNodeChange.Properties == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeChange.Properties(childComplexity), true
+
+	case "AttackNodeComparison.changed":
+		if e.ComplexityRoot.AttackNodeComparison.Changed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.Changed(childComplexity), true
+	case "AttackNodeComparison.changedTotal":
+		if e.ComplexityRoot.AttackNodeComparison.ChangedTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.ChangedTotal(childComplexity), true
+	case "AttackNodeComparison.new":
+		if e.ComplexityRoot.AttackNodeComparison.New == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.New(childComplexity), true
+	case "AttackNodeComparison.newTotal":
+		if e.ComplexityRoot.AttackNodeComparison.NewTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.NewTotal(childComplexity), true
+	case "AttackNodeComparison.notFound":
+		if e.ComplexityRoot.AttackNodeComparison.NotFound == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.NotFound(childComplexity), true
+	case "AttackNodeComparison.notFoundTotal":
+		if e.ComplexityRoot.AttackNodeComparison.NotFoundTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.NotFoundTotal(childComplexity), true
+	case "AttackNodeComparison.unchangedTotal":
+		if e.ComplexityRoot.AttackNodeComparison.UnchangedTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackNodeComparison.UnchangedTotal(childComplexity), true
+
 	case "AttackNodeVersion.at":
 		if e.ComplexityRoot.AttackNodeVersion.At == nil {
 			break
@@ -2104,6 +2203,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AttackNodeVersion.Properties(childComplexity), true
+
+	case "AttackPropertyChange.after":
+		if e.ComplexityRoot.AttackPropertyChange.After == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackPropertyChange.After(childComplexity), true
+	case "AttackPropertyChange.before":
+		if e.ComplexityRoot.AttackPropertyChange.Before == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackPropertyChange.Before(childComplexity), true
+	case "AttackPropertyChange.name":
+		if e.ComplexityRoot.AttackPropertyChange.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AttackPropertyChange.Name(childComplexity), true
 
 	case "DailyFlowsStats.date":
 		if e.ComplexityRoot.DailyFlowsStats.Date == nil {
@@ -2382,6 +2500,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Finding.UpdatedAt(childComplexity), true
 
+	case "FindingChange.after":
+		if e.ComplexityRoot.FindingChange.After == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingChange.After(childComplexity), true
+	case "FindingChange.before":
+		if e.ComplexityRoot.FindingChange.Before == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingChange.Before(childComplexity), true
+
+	case "FindingComparison.changed":
+		if e.ComplexityRoot.FindingComparison.Changed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.Changed(childComplexity), true
+	case "FindingComparison.changedTotal":
+		if e.ComplexityRoot.FindingComparison.ChangedTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.ChangedTotal(childComplexity), true
+	case "FindingComparison.new":
+		if e.ComplexityRoot.FindingComparison.New == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.New(childComplexity), true
+	case "FindingComparison.newTotal":
+		if e.ComplexityRoot.FindingComparison.NewTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.NewTotal(childComplexity), true
+	case "FindingComparison.notFound":
+		if e.ComplexityRoot.FindingComparison.NotFound == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.NotFound(childComplexity), true
+	case "FindingComparison.notFoundTotal":
+		if e.ComplexityRoot.FindingComparison.NotFoundTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.NotFoundTotal(childComplexity), true
+	case "FindingComparison.unchangedTotal":
+		if e.ComplexityRoot.FindingComparison.UnchangedTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingComparison.UnchangedTotal(childComplexity), true
+
 	case "Flow.createdAt":
 		if e.ComplexityRoot.Flow.CreatedAt == nil {
 			break
@@ -2449,6 +2623,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FlowAssistant.Flow(childComplexity), true
+
+	case "FlowComparison.attackNodes":
+		if e.ComplexityRoot.FlowComparison.AttackNodes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FlowComparison.AttackNodes(childComplexity), true
+	case "FlowComparison.findings":
+		if e.ComplexityRoot.FlowComparison.Findings == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FlowComparison.Findings(childComplexity), true
 
 	case "FlowExecutionStats.flowId":
 		if e.ComplexityRoot.FlowExecutionStats.FlowID == nil {
@@ -4559,6 +4746,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Flow(childComplexity, args["flowId"].(int64)), true
+	case "Query.flowComparison":
+		if e.ComplexityRoot.Query.FlowComparison == nil {
+			break
+		}
+
+		args, err := ec.field_Query_flowComparison_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.FlowComparison(childComplexity, args["flowId"].(int64), args["earlierFlowId"].(int64)), true
 	case "Query.flowFiles":
 		if e.ComplexityRoot.Query.FlowFiles == nil {
 			break
@@ -6936,6 +7134,36 @@ func (ec *executionContext) childFields_AttackNode(ctx context.Context, field gr
 	return nil, fmt.Errorf("no field named %q was found under type AttackNode", field.Name)
 }
 
+func (ec *executionContext) childFields_AttackNodeChange(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_AttackNodeChange_node(ctx, field)
+	case "properties":
+		return ec.fieldContext_AttackNodeChange_properties(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AttackNodeChange", field.Name)
+}
+
+func (ec *executionContext) childFields_AttackNodeComparison(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "new":
+		return ec.fieldContext_AttackNodeComparison_new(ctx, field)
+	case "notFound":
+		return ec.fieldContext_AttackNodeComparison_notFound(ctx, field)
+	case "changed":
+		return ec.fieldContext_AttackNodeComparison_changed(ctx, field)
+	case "newTotal":
+		return ec.fieldContext_AttackNodeComparison_newTotal(ctx, field)
+	case "notFoundTotal":
+		return ec.fieldContext_AttackNodeComparison_notFoundTotal(ctx, field)
+	case "changedTotal":
+		return ec.fieldContext_AttackNodeComparison_changedTotal(ctx, field)
+	case "unchangedTotal":
+		return ec.fieldContext_AttackNodeComparison_unchangedTotal(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AttackNodeComparison", field.Name)
+}
+
 func (ec *executionContext) childFields_AttackNodeVersion(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "at":
@@ -6946,6 +7174,18 @@ func (ec *executionContext) childFields_AttackNodeVersion(ctx context.Context, f
 		return ec.fieldContext_AttackNodeVersion_properties(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type AttackNodeVersion", field.Name)
+}
+
+func (ec *executionContext) childFields_AttackPropertyChange(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext_AttackPropertyChange_name(ctx, field)
+	case "before":
+		return ec.fieldContext_AttackPropertyChange_before(ctx, field)
+	case "after":
+		return ec.fieldContext_AttackPropertyChange_after(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AttackPropertyChange", field.Name)
 }
 
 func (ec *executionContext) childFields_DailyFlowsStats(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -7080,6 +7320,36 @@ func (ec *executionContext) childFields_Finding(ctx context.Context, field graph
 	return nil, fmt.Errorf("no field named %q was found under type Finding", field.Name)
 }
 
+func (ec *executionContext) childFields_FindingChange(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "before":
+		return ec.fieldContext_FindingChange_before(ctx, field)
+	case "after":
+		return ec.fieldContext_FindingChange_after(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type FindingChange", field.Name)
+}
+
+func (ec *executionContext) childFields_FindingComparison(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "new":
+		return ec.fieldContext_FindingComparison_new(ctx, field)
+	case "notFound":
+		return ec.fieldContext_FindingComparison_notFound(ctx, field)
+	case "changed":
+		return ec.fieldContext_FindingComparison_changed(ctx, field)
+	case "newTotal":
+		return ec.fieldContext_FindingComparison_newTotal(ctx, field)
+	case "notFoundTotal":
+		return ec.fieldContext_FindingComparison_notFoundTotal(ctx, field)
+	case "changedTotal":
+		return ec.fieldContext_FindingComparison_changedTotal(ctx, field)
+	case "unchangedTotal":
+		return ec.fieldContext_FindingComparison_unchangedTotal(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type FindingComparison", field.Name)
+}
+
 func (ec *executionContext) childFields_Flow(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -7112,6 +7382,16 @@ func (ec *executionContext) childFields_FlowAssistant(ctx context.Context, field
 		return ec.fieldContext_FlowAssistant_assistant(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type FlowAssistant", field.Name)
+}
+
+func (ec *executionContext) childFields_FlowComparison(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "findings":
+		return ec.fieldContext_FlowComparison_findings(ctx, field)
+	case "attackNodes":
+		return ec.fieldContext_FlowComparison_attackNodes(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type FlowComparison", field.Name)
 }
 
 func (ec *executionContext) childFields_FlowExecutionStats(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -9691,6 +9971,28 @@ func (ec *executionContext) field_Query_findings_args(ctx context.Context, rawAr
 		return nil, err
 	}
 	args["flowId"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_flowComparison_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "flowId",
+		func(ctx context.Context, v any) (int64, error) {
+			return ec.unmarshalNID2int64(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["flowId"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "earlierFlowId",
+		func(ctx context.Context, v any) (int64, error) {
+			return ec.unmarshalNID2int64(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["earlierFlowId"] = arg1
 	return args, nil
 }
 
@@ -14052,6 +14354,258 @@ func (ec *executionContext) fieldContext_AttackNode_updatedAt(_ context.Context,
 	return graphql.NewScalarFieldContext("AttackNode", field, false, false, errors.New("field of type Time does not have child fields"))
 }
 
+func (ec *executionContext) _AttackNodeChange_node(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeChange_node(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Node, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AttackNode) graphql.Marshaler {
+			return ec.marshalNAttackNode2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNode(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeChange_node(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AttackNodeChange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackNode(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AttackNodeChange_properties(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeChange_properties(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Properties, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.AttackPropertyChange) graphql.Marshaler {
+			return ec.marshalNAttackPropertyChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackPropertyChangeᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeChange_properties(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AttackNodeChange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackPropertyChange(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AttackNodeComparison_new(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_new(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.New, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.AttackNode) graphql.Marshaler {
+			return ec.marshalNAttackNode2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_new(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AttackNodeComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackNode(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AttackNodeComparison_notFound(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_notFound(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotFound, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.AttackNode) graphql.Marshaler {
+			return ec.marshalNAttackNode2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_notFound(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AttackNodeComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackNode(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AttackNodeComparison_changed(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_changed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Changed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.AttackNodeChange) graphql.Marshaler {
+			return ec.marshalNAttackNodeChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeChangeᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_changed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AttackNodeComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackNodeChange(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AttackNodeComparison_newTotal(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_newTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_newTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackNodeComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AttackNodeComparison_notFoundTotal(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_notFoundTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotFoundTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_notFoundTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackNodeComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AttackNodeComparison_changedTotal(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_changedTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ChangedTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_changedTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackNodeComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AttackNodeComparison_unchangedTotal(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackNodeComparison_unchangedTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UnchangedTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackNodeComparison_unchangedTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackNodeComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
 func (ec *executionContext) _AttackNodeVersion_at(ctx context.Context, field graphql.CollectedField, obj *model.AttackNodeVersion) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14119,6 +14673,75 @@ func (ec *executionContext) _AttackNodeVersion_properties(ctx context.Context, f
 }
 func (ec *executionContext) fieldContext_AttackNodeVersion_properties(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("AttackNodeVersion", field, false, false, errors.New("field of type Map does not have child fields"))
+}
+
+func (ec *executionContext) _AttackPropertyChange_name(ctx context.Context, field graphql.CollectedField, obj *model.AttackPropertyChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackPropertyChange_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackPropertyChange_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackPropertyChange", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _AttackPropertyChange_before(ctx context.Context, field graphql.CollectedField, obj *model.AttackPropertyChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackPropertyChange_before(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Before, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackPropertyChange_before(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackPropertyChange", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _AttackPropertyChange_after(ctx context.Context, field graphql.CollectedField, obj *model.AttackPropertyChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AttackPropertyChange_after(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.After, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AttackPropertyChange_after(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AttackPropertyChange", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _DailyFlowsStats_date(ctx context.Context, field graphql.CollectedField, obj *model.DailyFlowsStats) (ret graphql.Marshaler) {
@@ -15327,6 +15950,258 @@ func (ec *executionContext) fieldContext_Finding_updatedAt(_ context.Context, fi
 	return graphql.NewScalarFieldContext("Finding", field, false, false, errors.New("field of type Time does not have child fields"))
 }
 
+func (ec *executionContext) _FindingChange_before(ctx context.Context, field graphql.CollectedField, obj *model.FindingChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingChange_before(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Before, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Finding) graphql.Marshaler {
+			return ec.marshalNFinding2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFinding(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingChange_before(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FindingChange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Finding(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FindingChange_after(ctx context.Context, field graphql.CollectedField, obj *model.FindingChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingChange_after(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.After, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Finding) graphql.Marshaler {
+			return ec.marshalNFinding2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFinding(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingChange_after(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FindingChange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Finding(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FindingComparison_new(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_new(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.New, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Finding) graphql.Marshaler {
+			return ec.marshalNFinding2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_new(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FindingComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Finding(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FindingComparison_notFound(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_notFound(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotFound, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Finding) graphql.Marshaler {
+			return ec.marshalNFinding2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_notFound(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FindingComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Finding(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FindingComparison_changed(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_changed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Changed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.FindingChange) graphql.Marshaler {
+			return ec.marshalNFindingChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingChangeᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_changed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FindingComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FindingChange(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FindingComparison_newTotal(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_newTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_newTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FindingComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FindingComparison_notFoundTotal(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_notFoundTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotFoundTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_notFoundTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FindingComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FindingComparison_changedTotal(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_changedTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ChangedTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_changedTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FindingComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FindingComparison_unchangedTotal(ctx context.Context, field graphql.CollectedField, obj *model.FindingComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FindingComparison_unchangedTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UnchangedTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FindingComparison_unchangedTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FindingComparison", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
 func (ec *executionContext) _Flow_id(ctx context.Context, field graphql.CollectedField, obj *model.Flow) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -15620,6 +16495,70 @@ func (ec *executionContext) fieldContext_FlowAssistant_assistant(_ context.Conte
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Assistant(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FlowComparison_findings(ctx context.Context, field graphql.CollectedField, obj *model.FlowComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FlowComparison_findings(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Findings, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FindingComparison) graphql.Marshaler {
+			return ec.marshalNFindingComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingComparison(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FlowComparison_findings(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FlowComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FindingComparison(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FlowComparison_attackNodes(ctx context.Context, field graphql.CollectedField, obj *model.FlowComparison) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FlowComparison_attackNodes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AttackNodes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AttackNodeComparison) graphql.Marshaler {
+			return ec.marshalNAttackNodeComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeComparison(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FlowComparison_attackNodes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FlowComparison",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AttackNodeComparison(ctx, field)
 		},
 	}
 	return fc, nil
@@ -24265,6 +25204,50 @@ func (ec *executionContext) fieldContext_Query_attackChain(ctx context.Context, 
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_attackChain_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_flowComparison(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_flowComparison(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().FlowComparison(ctx, fc.Args["flowId"].(int64), fc.Args["earlierFlowId"].(int64))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FlowComparison) graphql.Marshaler {
+			return ec.marshalNFlowComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFlowComparison(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_flowComparison(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FlowComparison(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_flowComparison_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -35505,6 +36488,119 @@ func (ec *executionContext) _AttackNode(ctx context.Context, sel ast.SelectionSe
 	return out
 }
 
+var attackNodeChangeImplementors = []string{"AttackNodeChange"}
+
+func (ec *executionContext) _AttackNodeChange(ctx context.Context, sel ast.SelectionSet, obj *model.AttackNodeChange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, attackNodeChangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AttackNodeChange")
+		case "node":
+			out.Values[i] = ec._AttackNodeChange_node(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "properties":
+			out.Values[i] = ec._AttackNodeChange_properties(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var attackNodeComparisonImplementors = []string{"AttackNodeComparison"}
+
+func (ec *executionContext) _AttackNodeComparison(ctx context.Context, sel ast.SelectionSet, obj *model.AttackNodeComparison) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, attackNodeComparisonImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AttackNodeComparison")
+		case "new":
+			out.Values[i] = ec._AttackNodeComparison_new(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notFound":
+			out.Values[i] = ec._AttackNodeComparison_notFound(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "changed":
+			out.Values[i] = ec._AttackNodeComparison_changed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newTotal":
+			out.Values[i] = ec._AttackNodeComparison_newTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notFoundTotal":
+			out.Values[i] = ec._AttackNodeComparison_notFoundTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "changedTotal":
+			out.Values[i] = ec._AttackNodeComparison_changedTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unchangedTotal":
+			out.Values[i] = ec._AttackNodeComparison_unchangedTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var attackNodeVersionImplementors = []string{"AttackNodeVersion"}
 
 func (ec *executionContext) _AttackNodeVersion(ctx context.Context, sel ast.SelectionSet, obj *model.AttackNodeVersion) graphql.Marshaler {
@@ -35528,6 +36624,55 @@ func (ec *executionContext) _AttackNodeVersion(ctx context.Context, sel ast.Sele
 			}
 		case "properties":
 			out.Values[i] = ec._AttackNodeVersion_properties(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var attackPropertyChangeImplementors = []string{"AttackPropertyChange"}
+
+func (ec *executionContext) _AttackPropertyChange(ctx context.Context, sel ast.SelectionSet, obj *model.AttackPropertyChange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, attackPropertyChangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AttackPropertyChange")
+		case "name":
+			out.Values[i] = ec._AttackPropertyChange_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "before":
+			out.Values[i] = ec._AttackPropertyChange_before(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "after":
+			out.Values[i] = ec._AttackPropertyChange_after(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -36017,6 +37162,119 @@ func (ec *executionContext) _Finding(ctx context.Context, sel ast.SelectionSet, 
 	return out
 }
 
+var findingChangeImplementors = []string{"FindingChange"}
+
+func (ec *executionContext) _FindingChange(ctx context.Context, sel ast.SelectionSet, obj *model.FindingChange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, findingChangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FindingChange")
+		case "before":
+			out.Values[i] = ec._FindingChange_before(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "after":
+			out.Values[i] = ec._FindingChange_after(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var findingComparisonImplementors = []string{"FindingComparison"}
+
+func (ec *executionContext) _FindingComparison(ctx context.Context, sel ast.SelectionSet, obj *model.FindingComparison) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, findingComparisonImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FindingComparison")
+		case "new":
+			out.Values[i] = ec._FindingComparison_new(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notFound":
+			out.Values[i] = ec._FindingComparison_notFound(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "changed":
+			out.Values[i] = ec._FindingComparison_changed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newTotal":
+			out.Values[i] = ec._FindingComparison_newTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notFoundTotal":
+			out.Values[i] = ec._FindingComparison_notFoundTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "changedTotal":
+			out.Values[i] = ec._FindingComparison_changedTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unchangedTotal":
+			out.Values[i] = ec._FindingComparison_unchangedTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var flowImplementors = []string{"Flow"}
 
 func (ec *executionContext) _Flow(ctx context.Context, sel ast.SelectionSet, obj *model.Flow) graphql.Marshaler {
@@ -36145,6 +37403,50 @@ func (ec *executionContext) _FlowAssistant(ctx context.Context, sel ast.Selectio
 			}
 		case "assistant":
 			out.Values[i] = ec._FlowAssistant_assistant(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var flowComparisonImplementors = []string{"FlowComparison"}
+
+func (ec *executionContext) _FlowComparison(ctx context.Context, sel ast.SelectionSet, obj *model.FlowComparison) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, flowComparisonImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FlowComparison")
+		case "findings":
+			out.Values[i] = ec._FlowComparison_findings(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "attackNodes":
+			out.Values[i] = ec._FlowComparison_attackNodes(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -39147,6 +40449,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_attackChain(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "flowComparison":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_flowComparison(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -42754,6 +44078,42 @@ func (ec *executionContext) marshalNAttackNode2ᚖdefenditᚋpkgᚋgraphᚋmodel
 	return ec._AttackNode(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNAttackNodeChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeChangeᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AttackNodeChange) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAttackNodeChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeChange(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNAttackNodeChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeChange(ctx context.Context, sel ast.SelectionSet, v *model.AttackNodeChange) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AttackNodeChange(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNAttackNodeComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackNodeComparison(ctx context.Context, sel ast.SelectionSet, v *model.AttackNodeComparison) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AttackNodeComparison(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNAttackNodeKind2defenditᚋpkgᚋgraphᚋmodelᚐAttackNodeKind(ctx context.Context, v any) (model.AttackNodeKind, error) {
 	var res model.AttackNodeKind
 	err := res.UnmarshalGQL(v)
@@ -42788,6 +44148,32 @@ func (ec *executionContext) marshalNAttackNodeVersion2ᚖdefenditᚋpkgᚋgraph�
 		return graphql.Null
 	}
 	return ec._AttackNodeVersion(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNAttackPropertyChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackPropertyChangeᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AttackPropertyChange) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAttackPropertyChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackPropertyChange(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNAttackPropertyChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐAttackPropertyChange(ctx context.Context, sel ast.SelectionSet, v *model.AttackPropertyChange) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AttackPropertyChange(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNBoolean2bool(ctx context.Context, v any) (bool, error) {
@@ -42974,6 +44360,42 @@ func (ec *executionContext) marshalNFinding2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐ
 	return ec._Finding(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNFindingChange2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingChangeᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FindingChange) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNFindingChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingChange(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFindingChange2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingChange(ctx context.Context, sel ast.SelectionSet, v *model.FindingChange) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FindingChange(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNFindingComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFindingComparison(ctx context.Context, sel ast.SelectionSet, v *model.FindingComparison) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FindingComparison(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNFindingSeverity2defenditᚋpkgᚋgraphᚋmodelᚐFindingSeverity(ctx context.Context, v any) (model.FindingSeverity, error) {
 	var res model.FindingSeverity
 	err := res.UnmarshalGQL(v)
@@ -43046,6 +44468,20 @@ func (ec *executionContext) marshalNFlowAssistant2ᚖdefenditᚋpkgᚋgraphᚋmo
 		return graphql.Null
 	}
 	return ec._FlowAssistant(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNFlowComparison2defenditᚋpkgᚋgraphᚋmodelᚐFlowComparison(ctx context.Context, sel ast.SelectionSet, v model.FlowComparison) graphql.Marshaler {
+	return ec._FlowComparison(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFlowComparison2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐFlowComparison(ctx context.Context, sel ast.SelectionSet, v *model.FlowComparison) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FlowComparison(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNFlowExecutionStats2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐFlowExecutionStatsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FlowExecutionStats) graphql.Marshaler {

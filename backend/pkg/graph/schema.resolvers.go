@@ -2225,6 +2225,20 @@ func (r *queryResolver) AttackChain(ctx context.Context, flowID int64) (*model.A
 	return chain, nil
 }
 
+// FlowComparison is the resolver for the flowComparison field.
+func (r *queryResolver) FlowComparison(ctx context.Context, flowID int64, earlierFlowID int64) (*model.FlowComparison, error) {
+	if flowID == earlierFlowID {
+		return nil, errors.New("a flow cannot be compared with itself")
+	}
+	for _, id := range []int64{flowID, earlierFlowID} {
+		if _, err := validatePermissionWithFlowID(ctx, "flows.view", id, r.DB); err != nil {
+			return nil, err
+		}
+	}
+
+	return r.compareFlows(ctx, earlierFlowID, flowID)
+}
+
 // FlowReports is the resolver for the flowReports field.
 func (r *queryResolver) FlowReports(ctx context.Context, flowID int64) ([]*model.FlowReport, error) {
 	if _, err := validatePermissionWithFlowID(ctx, "flows.view", flowID, r.DB); err != nil {

@@ -139,6 +139,21 @@ fragment findingFragment on Finding {
     updatedAt
 }
 
+fragment comparedFindingFragment on Finding {
+    id
+    title
+    severity
+    status
+    target
+}
+
+fragment comparedNodeFragment on AttackNode {
+    id
+    kind
+    key
+    properties
+}
+
 fragment flowReportFragment on FlowReport {
     id
     flowId
@@ -1085,6 +1100,53 @@ query attackChain($flowId: ID!) {
 query findings($flowId: ID!) {
     findings(flowId: $flowId) {
         ...findingFragment
+    }
+}
+
+query flowComparison($flowId: ID!, $earlierFlowId: ID!) {
+    flowComparison(flowId: $flowId, earlierFlowId: $earlierFlowId) {
+        findings {
+            new {
+                ...comparedFindingFragment
+            }
+            notFound {
+                ...comparedFindingFragment
+            }
+            changed {
+                before {
+                    ...comparedFindingFragment
+                }
+                after {
+                    ...comparedFindingFragment
+                }
+            }
+            newTotal
+            notFoundTotal
+            changedTotal
+            unchangedTotal
+        }
+        attackNodes {
+            new {
+                ...comparedNodeFragment
+            }
+            notFound {
+                ...comparedNodeFragment
+            }
+            changed {
+                node {
+                    ...comparedNodeFragment
+                }
+                properties {
+                    name
+                    before
+                    after
+                }
+            }
+            newTotal
+            notFoundTotal
+            changedTotal
+            unchangedTotal
+        }
     }
 }
 

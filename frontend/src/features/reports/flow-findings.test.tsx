@@ -21,6 +21,10 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@/providers/flow-provider', () => ({ useFlow: () => ({ flowId: '7' }) }));
 vi.mock('./use-findings', () => ({ useFindings: () => state }));
+vi.mock('./flow-comparison-dialog', () => ({
+    FlowComparisonDialog: ({ flowId, isOpen }: { flowId: string; isOpen: boolean }) =>
+        isOpen ? <output>Comparing flow {flowId}</output> : null,
+}));
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -95,6 +99,17 @@ describe('FlowFindings', () => {
         expect(
             screen.getByText('CVE-2014-6271 is exploited in real attacks. Listed by CISA since 2022-01-28.'),
         ).toBeInTheDocument();
+    });
+
+    it('compares with an earlier flow, also when it found nothing', async () => {
+        const user = userEvent.setup({ delay: null });
+        state.findings = [];
+        render(<FlowFindings />);
+
+        expect(screen.queryByText('Comparing flow 7')).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Compare with an earlier flow' }));
+
+        expect(screen.getByText('Comparing flow 7')).toBeInTheDocument();
     });
 
     it('saves an edited finding', async () => {

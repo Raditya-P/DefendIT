@@ -34,41 +34,11 @@ func (r *Resolver) dropAttackFinding(ctx context.Context, userID, flowID int64) 
 }
 
 func convertAttackChain(nodes []database.AttackNode, edges []database.AttackEdge) (*model.AttackChain, error) {
-	chain := &model.AttackChain{
-		Nodes: make([]*model.AttackNode, 0, len(nodes)),
-		Edges: make([]*model.AttackEdge, 0, len(edges)),
+	converted, err := convertAttackNodes(nodes)
+	if err != nil {
+		return nil, err
 	}
-	for _, node := range nodes {
-		converted := &model.AttackNode{
-			ID:        node.ID,
-			Kind:      model.AttackNodeKind(node.Kind),
-			Key:       node.Key,
-			Label:     node.Label,
-			History:   []*model.AttackNodeVersion{},
-			FindingID: database.NullInt64ToInt64(node.FindingID),
-			TaskID:    database.NullInt64ToInt64(node.TaskID),
-			SubtaskID: database.NullInt64ToInt64(node.SubtaskID),
-			FirstSeen: node.FirstSeen,
-			UpdatedAt: node.UpdatedAt,
-		}
-		if err := json.Unmarshal(node.Properties, &converted.Properties); err != nil {
-			return nil, fmt.Errorf("failed to read the properties of attack node %d: %w", node.ID, err)
-		}
-		var history []struct {
-			At         time.Time      `json:"at"`
-			Label      string         `json:"label"`
-			Properties map[string]any `json:"properties"`
-		}
-		if err := json.Unmarshal(node.History, &history); err != nil {
-			return nil, fmt.Errorf("failed to read the history of attack node %d: %w", node.ID, err)
-		}
-		for _, version := range history {
-			converted.History = append(converted.History, &model.AttackNodeVersion{
-				At: version.At, Label: version.Label, Properties: version.Properties,
-			})
-		}
-		chain.Nodes = append(chain.Nodes, converted)
-	}
+	chain := &model.AttackChain{Nodes: converted, Edges: make([]*model.AttackEdge, 0, len(edges))}
 	for _, edge := range edges {
 		chain.Edges = append(chain.Edges, &model.AttackEdge{
 			ID:        edge.ID,
@@ -79,4 +49,48 @@ func convertAttackChain(nodes []database.AttackNode, edges []database.AttackEdge
 		})
 	}
 	return chain, nil
+}
+
+func convertAttackNodes(nodes []database.AttackNode) ([]*model.AttackNode, error) {
+	converted := make([]*model.AttackNode, 0, len(nodes))
+	for _, node := range nodes {
+		one, err := convertAttackNode(node)
+		if err != nil {
+			return nil, err
+		}
+		converted = append(converted, one)
+	}
+	return converted, nil
+}
+
+func convertAttackNode(node database.AttackNode) (*model.AttackNode, error) {
+	converted := &model.AttackNode{
+		ID:        node.ID,
+		Kind:      model.AttackNodeKind(node.Kind),
+		Key:       node.Key,
+		Label:     node.Label,
+		History:   []*model.AttackNodeVersion{},
+		FindingID: database.NullInt64ToInt64(node.FindingID),
+		TaskID:    database.NullInt64ToInt64(node.TaskID),
+		SubtaskID: database.NullInt64ToInt64(node.SubtaskID),
+		FirstSeen: node.FirstSeen,
+		UpdatedAt: node.UpdatedAt,
+	}
+	if err := json.Unmarshal(node.Properties, &converted.Properties); err != nil {
+		return nil, fmt.Errorf("failed to read the properties of attack node %d: %w", node.ID, err)
+	}
+	var history []struct {
+		At         time.Time      `json:"at"`
+		Label      string         `json:"label"`
+		Properties map[string]any `json:"properties"`
+	}
+	if err := json.Unmarshal(node.History, &history); err != nil {
+		return nil, fmt.Errorf("failed to read the history of attack node %d: %w", node.ID, err)
+	}
+	for _, version := range history {
+		converted.History = append(converted.History, &model.AttackNodeVersion{
+			At: version.At, Label: version.Label, Properties: version.Properties,
+		})
+	}
+	return converted, nil
 }

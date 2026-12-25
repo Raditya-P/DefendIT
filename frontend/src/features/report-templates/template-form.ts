@@ -41,6 +41,7 @@ export const VARIABLES = [
 
 export const blockLabels: Record<ReportBlock, { heading: string; label: string }> = {
     [ReportBlock.Contents]: { heading: t('Contents'), label: t('Table of contents') },
+    [ReportBlock.Coverage]: { heading: t('What Was Not Tested'), label: t('What was not tested') },
     [ReportBlock.Evidence]: { heading: t('Appendix C. Evidence'), label: t('Appendix of evidence') },
     [ReportBlock.FindingList]: { heading: t('All Findings'), label: t('List of all findings') },
     [ReportBlock.Findings]: { heading: t('Findings'), label: t('Finding chapters') },

@@ -65,6 +65,15 @@ var indonesian = lexicon{
 	"Priorities":                 "Prioritas",
 	"No findings were recorded during this engagement.": "Tidak ada temuan yang tercatat selama pengujian ini.",
 
+	"What Was Not Tested": "Yang Belum Diuji",
+	"No hosts, ports, services or pages were recorded, so there is nothing to measure what was tested against.":                                           "Tidak ada host, port, layanan, atau halaman yang tercatat, sehingga tidak ada acuan untuk mengukur apa yang sudah diuji.",
+	"Hosts, ports, services and pages on record: %d, of which %d with a finding, %d with a recorded test but no finding, and %d with no recorded test.":   "Host, port, layanan, dan halaman yang tercatat: %d, terdiri dari %d dengan temuan, %d dengan catatan pengujian tanpa temuan, dan %d tanpa catatan pengujian.",
+	"\"No recorded test\" does not mean safe or vulnerable: the record holds nothing that tested the item. Whatever was never discovered is not counted.": "\"Tanpa catatan pengujian\" tidak berarti aman atau rentan: tidak ada catatan bahwa item itu pernah diuji. Apa pun yang tidak pernah ditemukan tidak ikut dihitung.",
+	"Noted but not confirmed: %s":                   "Tercatat tetapi belum terkonfirmasi: %s",
+	"Not listed here: %d more.":                     "Tidak dicantumkan di sini: %d lagi.",
+	"Planned work that failed or was not finished:": "Pekerjaan terencana yang gagal atau belum selesai:",
+	"No recorded test":                              "Tanpa catatan pengujian", "Type": "Jenis", "Details": "Detail", "Service": "Layanan", "Web application": "Aplikasi web",
+
 	"Finding": "Temuan", "Affected": "Terdampak", "Property": "Properti", "Value": "Nilai", "CVSS vector": "Vektor CVSS",
 	"Order": "Urutan", "Action": "Tindakan", "Activity": "Aktivitas", "Meaning": "Arti", "CVSS 3.1 score": "Skor CVSS 3.1",
 	"Description": "Deskripsi", "Impact": "Dampak", "Remediation": "Remediasi", "Informational": "Informasional",

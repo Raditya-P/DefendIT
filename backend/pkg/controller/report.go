@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"defendit/pkg/attack"
 	"defendit/pkg/database"
 	"defendit/pkg/graph/subscriptions"
 	"defendit/pkg/providers"
@@ -258,6 +259,13 @@ func (rc *reportController) build(
 		return database.FlowReport{}, fmt.Errorf("the report took longer than %s: %w", reportGenerationTimeout, note)
 	}
 
+	// Measured only now, because extracting findings adds to the chain.
+	if layout.Uses(report.BlockCoverage) {
+		if in.Coverage, err = rc.coverage(ctx, flow.ID); err != nil {
+			note = errors.Join(note, fmt.Errorf("what was not tested could not be worked out: %w", err))
+		}
+	}
+
 	narrative, err := json.Marshal(in.Narrative)
 	if err != nil {
 		return database.FlowReport{}, fmt.Errorf("failed to store the narrative: %w", err)
@@ -412,6 +420,78 @@ func assistantWork(assistant database.Assistant, logs []database.Assistantlog) r
 		Status: string(assistant.Status),
 		Input:  strings.Join(asked, "\n\n"),
 		Result: strings.Join(answered, "\n\n"),
+	}
+}
+
+// coverage measures the attack chain of the flow against its findings, attempts and commands.
+func (rc *reportController) coverage(ctx context.Context, flowID int64) (*attack.Coverage, error) {
+	graph, err := rc.chain(ctx, flowID)
+	if err != nil {
+		return nil, err
+	}
+	tested, err := rc.tested(ctx, flowID)
+	if err != nil {
+		return nil, err
+	}
+	coverage := attack.Cover(graph, tested)
+	return &coverage, nil
+}
+
+func (rc *reportController) chain(ctx context.Context, flowID int64) (attack.Graph, error) {
+	var graph attack.Graph
+	nodes, err := rc.db.GetFlowAttackNodes(ctx, flowID)
+	if err != nil {
+		return graph, fmt.Errorf("failed to get attack nodes: %w", err)
+	}
+	edges, err := rc.db.GetFlowAttackEdges(ctx, flowID)
+	if err != nil {
+		return graph, fmt.Errorf("failed to get attack edges: %w", err)
+	}
+
+	ids := make(map[int64]attack.NodeID, len(nodes))
+	for _, stored := range nodes {
+		node := attack.Node{NodeID: attack.NodeID{Kind: attack.Kind(stored.Kind), Key: stored.Key}, Label: stored.Label}
+		if err := json.Unmarshal(stored.Properties, &node.Properties); err != nil {
+			return graph, fmt.Errorf("failed to read the properties of attack node %d: %w", stored.ID, err)
+		}
+		if stored.FindingID.Valid {
+			node.FindingID = &stored.FindingID.Int64
+		}
+		ids[stored.ID] = node.NodeID
+		graph.Nodes = append(graph.Nodes, node)
+	}
+	for _, edge := range edges {
+		graph.Edges = append(graph.Edges, attack.Edge{
+			From: ids[edge.FromID], To: ids[edge.ToID], Relation: attack.Relation(edge.Kind),
+		})
+	}
+	return graph, nil
+}
+
+// tested returns the addresses the terminal commands of the flow tested. An output that a model
+// shortened does not prove how the command ended.
+func (rc *reportController) tested(ctx context.Context, flowID int64) ([]string, error) {
+	var targets []string
+	page := database.SearchFlowToolcallsParams{
+		FlowID: flowID, Tool: tools.TerminalToolName, MaxRows: evidencePageSize,
+		Word1: "%", Word2: "%", Word3: "%", Word4: "%", Word5: "%",
+	}
+	for {
+		calls, err := rc.db.SearchFlowToolcalls(ctx, page)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get the commands of the flow: %w", err)
+		}
+		for _, call := range calls {
+			var command tools.TerminalAction
+			if call.Status != database.ToolcallStatusFinished || call.Summarized || json.Unmarshal(call.Args, &command) != nil {
+				continue
+			}
+			targets = append(targets, attack.CommandTargets(command.Input, call.Result)...)
+		}
+		if len(calls) < evidencePageSize {
+			return targets, nil
+		}
+		page.BeforeID = calls[len(calls)-1].ID
 	}
 }
 

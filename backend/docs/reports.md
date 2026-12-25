@@ -20,9 +20,9 @@ A template says which sections a report has, in what order, and what the model i
 
 | Template | Narrative the model writes | What is generated from the records |
 |---|---|---|
-| Client | Executive summary, scope and approach, recommendations | Overview, one chapter per finding, severity scale, work performed |
+| Client | Executive summary, scope and approach, recommendations | Overview, one chapter per finding, what was not tested, severity scale, work performed |
 | Technical | Technical summary, attack narrative | The same, and a remediation plan |
-| Executive | Summary for leadership, business risk, priorities | Overview |
+| Executive | Summary for leadership, business risk, priorities | Overview, what was not tested |
 
 Only the narrative comes from a model, one call per written section (and one per finding of a repeated section), through the provider of the flow and the settings of its `reporter` agent. Ratings, tables and finding chapters are generated without a model, so it can neither change a score nor lose a finding. Their headings are in English, or in Indonesian when the language of the report is Indonesian; the narrative is written in the language of the report, which is the language of the flow unless another is given.
 
@@ -41,7 +41,7 @@ A flow has one report in the making at a time. A section the model fails to writ
 | Written by the model | A heading, a prompt, a length, and what the model is shown: findings, results of the tasks, scope, statistics |
 | Repeated per finding | The model writes it once for each finding of the chosen severity or higher, worst first |
 | Fixed text | A heading and Markdown of your own with the variables `{{company}}`, `{{client}}`, `{{flow}}`, `{{title}}`, `{{date}}`, `{{language}}`, `{{findings.total}}`, `{{findings.critical}}`, `{{findings.high}}`, `{{findings.medium}}`, `{{findings.low}}` and `{{findings.info}}`. An unknown variable is refused on save; a variable inside code is left as typed |
-| Generated block | A table of contents, the overview, a list of all findings, the finding chapters, the remediation plan, the severity scale, the work performed, or an appendix of evidence, built from the records |
+| Generated block | A table of contents, the overview, a list of all findings, the finding chapters, what was not tested, the remediation plan, the severity scale, the work performed, or an appendix of evidence, built from the records |
 
 A section can be included always, only when there are findings, or only with a finding of a severity or higher. A template may also set the cover title, and override the accent color and the footer of the branding.
 
@@ -51,9 +51,25 @@ A report stores a copy of the template it was made from, so editing or deleting 
 
 A template exports as a JSON file with a `version` field. An import is validated like input typed in the editor, holds at most 1 MiB, and gets a number after its name if the name is taken.
 
+## What was not tested
+
+The block **What Was Not Tested** compares the hosts, ports, services, web applications and endpoints on the [attack chain](attack_chain.md) of the flow with what was done to them. It opens with the counts, lists what has no recorded test, and then the subtasks that failed or were not finished. Code computes it from the records; no model takes part. Each of the two tables shows at most 50 rows and says how many are left out.
+
+An item has a recorded test when at least one of these is on record:
+
+- a finding on it. One marked as a false positive counts as a test without a finding;
+- an attempt an agent recorded against it or against a weakness on it, whether or not it succeeded. An attempt that was a scan or a search, or that says of itself that it never ran, does not count;
+- a terminal command that ended with exit code 0 and either aimed a testing tool such as sqlmap, nikto, nuclei, hydra or testssl at it, or sent it a request with an attack payload through curl.
+
+Finding an item is not testing it, so port scanners, crawlers and directory searches count for nothing. In doubt an item is listed as untested: a command inside a loop, a condition or a script, one that runs in the background, one with a list of targets in a file, one whose output was shortened by a model, and a test made with the browser tool leave no test on record here unless the agent recorded an attempt or a finding. "No recorded test" therefore means neither safe nor vulnerable.
+
+A port and its service are one item, and so are a web application and its front page. A host is not listed when an open port, a service or a page on it is on record, because that is counted instead. A closed or filtered port is not listed either. A weakness that was noted without a finding or an attempt is named beside its item, and such items come first.
+
+The counts cover only what was discovered. A host nobody found is missing from them, and a flow without an attack chain says that there is nothing to measure against. **Refresh from findings** measures again. If the attack chain cannot be read, the report is made without the counts and the reason is shown beside it.
+
 ## Values to check
 
-Every address, domain, port, path, e-mail address, hash and CVE number in a report is looked up in what the user wrote and in the raw output of the tools of its flow. The ones found in neither are listed above the report with the section they stand in: the model may have made them up or got them wrong. A listed value can still be right, for example one that you typed into a finding yourself.
+Every address, domain, port, path, e-mail address, hash and CVE number in the narrative, the findings and the listed untested items of a report is looked up in what the user wrote and in the raw output of the tools of its flow. The ones found in neither are listed above the report with the section they stand in: the model may have made them up or got them wrong. A listed value can still be right, for example one that you typed into a finding yourself.
 
 The check covers the first 500 distinct values of a report.
 

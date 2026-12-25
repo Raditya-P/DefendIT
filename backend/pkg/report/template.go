@@ -54,6 +54,7 @@ const (
 	BlockSeverityScale   Block = "severity_scale"
 	BlockWork            Block = "work"
 	BlockEvidence        Block = "evidence"
+	BlockCoverage        Block = "coverage"
 )
 
 var blockTitles = map[Block]string{
@@ -65,6 +66,7 @@ var blockTitles = map[Block]string{
 	BlockSeverityScale:   "Appendix A. Severity Scale",
 	BlockWork:            "Appendix B. Work Performed",
 	BlockEvidence:        "Appendix C. Evidence",
+	BlockCoverage:        "What Was Not Tested",
 }
 
 // Data is a part of the engagement record a written section is shown.
@@ -174,6 +176,7 @@ func Shipped(t Template) (Layout, bool) {
 			narrative("approach", "Scope and Approach", 200, "What was in scope, how the testing proceeded and which limits affected it. State only what the engagement record shows."),
 			generated(BlockOverview),
 			generated(BlockFindings),
+			generated(BlockCoverage),
 			narrative("recommendations", "Recommendations", 300, "What to do, in order of priority, grouped where one change resolves several findings."),
 			generated(BlockSeverityScale),
 			generated(BlockWork),
@@ -184,6 +187,7 @@ func Shipped(t Template) (Layout, bool) {
 			narrative("attack", "Attack Narrative", 450, "The path the testing took, step by step: what was discovered, what was tried, what worked, what did not, and how weaknesses combined."),
 			generated(BlockOverview),
 			generated(BlockFindings),
+			generated(BlockCoverage),
 			generated(BlockRemediationPlan),
 			generated(BlockSeverityScale),
 			generated(BlockWork),
@@ -194,6 +198,7 @@ func Shipped(t Template) (Layout, bool) {
 			narrative("risk", "Business Risk", 200, "What the findings mean for the business: operations, data, legal exposure and reputation. Do not invent monetary amounts."),
 			narrative("priorities", "Priorities", 150, "The three to five decisions leadership should make, in order."),
 			generated(BlockOverview),
+			generated(BlockCoverage),
 		}}, true
 	default:
 		return Layout{}, false

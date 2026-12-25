@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"defendit/pkg/attack"
 )
 
 type Finding struct {
@@ -57,6 +59,8 @@ type Input struct {
 	Work      []Work
 	Narrative map[string]string
 	Branding  Branding
+	// Coverage is nil when it could not be measured.
+	Coverage *attack.Coverage
 }
 
 // Sorted returns the findings worst first; equal ratings keep the higher score, then the older record.
@@ -226,6 +230,8 @@ func (d *document) block(block Block, level int, in Input, findings []Finding) {
 		d.work(in.Work)
 	case BlockEvidence:
 		d.evidence(findings, level)
+	case BlockCoverage:
+		d.coverage(in)
 	}
 }
 

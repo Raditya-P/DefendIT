@@ -24,6 +24,7 @@ func TestLanguage_Markdown_WritesTheFixedTextsInTheLanguageOfTheReport(t *testin
 		"#### Deskripsi", "#### Remediasi",
 		"### 3. Directory listing on /static",
 		"#### Deskripsi", "#### Remediasi",
+		"## Yang Belum Diuji",
 		"## Rekomendasi",
 		"## Lampiran A. Skala Severity",
 		"## Lampiran B. Pekerjaan yang Dilakukan",
@@ -33,6 +34,8 @@ func TestLanguage_Markdown_WritesTheFixedTextsInTheLanguageOfTheReport(t *testin
 	assert.Contains(t, got, "| # | Temuan | Severity | Terdampak | Status |")
 	assert.Contains(t, got, "| 2 | Outdated TLS | Critical (9.1) | 10.0.0.5:443 | Sudah diperbaiki |")
 	assert.Contains(t, got, "| 1.2 | Try injections | Gagal |\n| 2 | Write up | Menunggu |\n| 2.1 | Collect evidence | Dibuat |")
+	assert.Contains(t, got, "Host, port, layanan, dan halaman yang tercatat: 6, terdiri dari 3 dengan temuan, 1 dengan catatan pengujian tanpa temuan, dan 2 tanpa catatan pengujian.")
+	assert.Contains(t, got, "| Layanan | 10.0.0.5:22/tcp | ssh, OpenSSH 9.2p1 |")
 	assert.Contains(t, got, "| Vektor CVSS | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H |")
 	assert.Contains(t, got, "| High | 7.0 - 8.9 | Bisa dieksploitasi dengan dampak serius. Prioritaskan perbaikannya. |")
 }

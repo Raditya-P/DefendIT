@@ -91,6 +91,24 @@ The web server lists the directory.
 
 Disable autoindex.
 
+## What Was Not Tested
+
+Hosts, ports, services and pages on record: 6, of which 3 with a finding, 1 with a recorded test but no finding, and 2 with no recorded test.
+
+"No recorded test" does not mean safe or vulnerable: the record holds nothing that tested the item. Whatever was never discovered is not counted.
+
+| Type | No recorded test | Details |
+| --- | --- | --- |
+| Endpoint | https://shop.example.com/cart\|new | Noted but not confirmed: Verbose errors |
+| Service | 10.0.0.5:22/tcp | ssh, OpenSSH 9.2p1 |
+
+Planned work that failed or was not finished:
+
+| Activity | Status |
+| --- | --- |
+| Try injections | Failed |
+| Collect evidence | Created |
+
 ## Recommendations
 
 1. Fix the search

@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"defendit/pkg/attack"
 	"defendit/pkg/database"
 	"defendit/pkg/graph/subscriptions"
 	"defendit/pkg/providers"
@@ -35,6 +36,34 @@ type reportDB struct {
 	evidence []string
 	checkErr error
 	deleted  bool
+	commands []database.Toolcall
+	searched []database.SearchFlowToolcallsParams
+}
+
+func (q *reportDB) GetFlowAttackNodes(ctx context.Context, _ int64) ([]database.AttackNode, error) {
+	q.attackMx.Lock()
+	defer q.attackMx.Unlock()
+	return slices.Clone(q.nodes), errors.Join(q.chainErr, ctx.Err())
+}
+
+func (q *reportDB) GetFlowAttackEdges(ctx context.Context, _ int64) ([]database.AttackEdge, error) {
+	q.attackMx.Lock()
+	defer q.attackMx.Unlock()
+	return slices.Clone(q.edges), ctx.Err()
+}
+
+// SearchFlowToolcalls pages through commands, which stand newest first.
+func (q *reportDB) SearchFlowToolcalls(ctx context.Context, arg database.SearchFlowToolcallsParams) ([]database.Toolcall, error) {
+	q.mx.Lock()
+	defer q.mx.Unlock()
+	q.searched = append(q.searched, arg)
+	var page []database.Toolcall
+	for _, call := range q.commands {
+		if (arg.BeforeID == 0 || call.ID < arg.BeforeID) && int64(len(page)) < arg.MaxRows {
+			page = append(page, call)
+		}
+	}
+	return page, ctx.Err()
 }
 
 func (q *reportDB) GetFlowReports(context.Context, int64) ([]database.FlowReport, error) {
@@ -372,6 +401,69 @@ func TestReport_CreateReport_ChecksTheValuesAgainstEveryPageOfTheFlow(t *testing
 	assert.Equal(t, []any{int32(3), int64(400)}, []any{db.asked[2].AfterSource, db.asked[2].AfterID})
 }
 
+func terminalCall(id int64, input, result string) database.Toolcall {
+	args, _ := json.Marshal(map[string]any{"input": input, "cwd": "/work", "detach": false, "timeout": 60, "message": "m"})
+	return database.Toolcall{ID: id, Name: "terminal", Status: database.ToolcallStatusFinished, Args: args, Result: result}
+}
+
+// observe stores a chain the way the agents of the flow do.
+func observe(t *testing.T, db *reportDB, facts attack.Facts) {
+	t.Helper()
+	_, err := NewAttackRecorder(db, 4, &attackSignals{}).RecordAttackFacts(t.Context(), facts, nil, nil)
+	require.NoError(t, err)
+}
+
+func TestReport_CreateReport_SaysWhatHasNoRecordedTest(t *testing.T) {
+	db, events, reports := newReportHarness(newReportModel())
+	observe(t, db, attack.Facts{Entities: []attack.Entity{
+		{Kind: "service", Host: "10.0.0.5", Port: 22, Name: "ssh", State: "open"},
+		{Kind: "service", Host: "10.0.0.5", Port: 443, Name: "https", State: "open"},
+		{Kind: "endpoint", URL: "http://10.0.0.6/search"},
+		{Kind: "endpoint", URL: "http://10.0.0.6/cart"},
+		{Kind: "endpoint", URL: "http://10.0.0.6/long"},
+		{Kind: "endpoint", URL: "http://10.0.0.6/oldest"},
+		{Kind: "attempt", Name: "default password", URL: "http://10.0.0.6/admin"},
+	}})
+	long := terminalCall(903, "sqlmap -u http://10.0.0.6/long", "Nothing found [exit code: 0]")
+	long.Summarized = true
+	running := terminalCall(902, "sqlmap -u http://10.0.0.6/cart", "[exit code: 0]")
+	running.Status = database.ToolcallStatusFailed
+	db.commands = []database.Toolcall{long, running, terminalCall(901, "sqlmap -u http://10.0.0.6/search", "done\n[exit code: 0]")}
+	for i := range int64(200) {
+		db.commands = append(db.commands, terminalCall(900-i, "ls", "[exit code: 0]"))
+	}
+	db.commands = append(db.commands, terminalCall(1, "sqlmap -u http://10.0.0.6/oldest", "done\n[exit code: 0]"))
+
+	_, err := reports.CreateReport(t.Context(), reportFlow, ReportRequest{Template: report.TemplateExecutive, ExtractFindings: true})
+	require.NoError(t, err)
+
+	stored := settledReport(t, events)
+	assert.Contains(t, stored.Content, "pages on record: 7, of which 1 with a finding, 3 with a recorded test but no finding, and 3 with no recorded test.",
+		"the finding was read out of the work while the report was made")
+	assert.Contains(t, stored.Content, "| Service | 10.0.0.5:22/tcp | ssh |\n"+
+		"| Endpoint | http://10.0.0.6/cart |  |\n| Endpoint | http://10.0.0.6/long |  |\n\n")
+	assert.Contains(t, stored.Content, "| Collect evidence | Created |")
+	assert.Contains(t, string(stored.Diagnostics), `"place":"What Was Not Tested"`)
+	require.Len(t, db.searched, 2)
+	assert.Equal(t, database.SearchFlowToolcallsParams{
+		FlowID: 4, Tool: "terminal", BeforeID: 704, MaxRows: 200, Word1: "%", Word2: "%", Word3: "%", Word4: "%", Word5: "%",
+	}, db.searched[1])
+}
+
+func TestReport_CreateReport_IsStillMadeWhenTheChainCannotBeRead(t *testing.T) {
+	db, events, reports := newReportHarness(newReportModel())
+	db.chainErr = errors.New("statement timeout")
+
+	_, err := reports.CreateReport(t.Context(), reportFlow, ReportRequest{Template: report.TemplateClient})
+	require.NoError(t, err)
+
+	stored := settledReport(t, events)
+	assert.Equal(t, database.ReportStatusReady, stored.Status)
+	assert.Contains(t, stored.Error, "what was not tested could not be worked out: failed to get attack nodes: statement timeout")
+	assert.NotContains(t, stored.Content, "on record")
+	assert.NotContains(t, stored.Content, "No hosts, ports, services or pages were recorded")
+}
+
 func TestReport_CreateReport_RefusesASecondOneWhileTheFirstIsMade(t *testing.T) {
 	model := newReportModel()
 	model.block = make(chan struct{})
@@ -482,6 +574,7 @@ func TestReport_CreateReport_KeepsACopyOfTheTemplateItWasMadeFrom(t *testing.T) 
 	assert.Contains(t, stored.Content, "# Shop: Security Assessment: Shop")
 	assert.Contains(t, stored.Content, "## Opinion\n\nOwn opinion.")
 	assert.NotContains(t, stored.Content, "SQL injection", "the template has no block of findings")
+	assert.Empty(t, db.searched, "nor one of what was not tested")
 
 	_, err = reports.RefreshReport(t.Context(), reportFlow, stored.ID)
 	require.NoError(t, err)

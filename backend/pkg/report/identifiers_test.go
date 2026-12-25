@@ -1,7 +1,10 @@
 package report
 
 import (
+	"slices"
 	"testing"
+
+	"defendit/pkg/attack"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -44,6 +47,25 @@ func TestIdentifiers_Input_ListsEachValueOnceWithItsFirstPlace(t *testing.T) {
 		{Kind: "ip", Value: "10.0.0.5", Place: "Executive Summary"},
 		{Kind: "ip", Value: "10.0.0.6", Place: "Outdated TLS"},
 	}, in.Identifiers())
+}
+
+func TestIdentifiers_Input_ChecksTheListedPartsThatNobodyTested(t *testing.T) {
+	in := Input{
+		Layout: Layout{Sections: []Section{{ID: "gaps", Type: SectionGenerated, Block: BlockCoverage}}},
+		Coverage: &attack.Coverage{Gaps: append([]attack.Gap{
+			{Address: "10.0.0.1:22/tcp"}, {Address: "https://10.0.0.2/reset/[redacted]", Altered: true},
+		}, slices.Repeat([]attack.Gap{{Address: "10.0.0.3"}}, 48)...)},
+	}
+	in.Coverage.Gaps = append(in.Coverage.Gaps, attack.Gap{Address: "10.0.0.4"})
+
+	assert.Equal(t, []Identifier{
+		{Kind: "ip", Value: "10.0.0.1", Place: "What Was Not Tested"},
+		{Kind: "port", Value: "22", Place: "What Was Not Tested"},
+		{Kind: "ip", Value: "10.0.0.3", Place: "What Was Not Tested"},
+	}, in.Identifiers(), "neither an address that was masked nor one that is not listed")
+
+	in.Layout.Sections[0].Block = BlockWork
+	assert.Empty(t, in.Identifiers())
 }
 
 func TestIdentifiers_Input_ChecksEveryTextTheModelWroteForTheDocument(t *testing.T) {

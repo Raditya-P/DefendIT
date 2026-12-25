@@ -105,6 +105,14 @@ func TestTemplate_Normalize_DropsWhatATypeDoesNotUseAndNamesNewSections(t *testi
 	}, layout.Sections)
 }
 
+func TestTemplate_Uses_FindsABlockWhereverItStands(t *testing.T) {
+	block := Section{ID: "b", Type: SectionGenerated, Block: BlockCoverage}
+
+	assert.True(t, Layout{Sections: []Section{written("a"), block}}.Uses(BlockCoverage))
+	assert.True(t, Layout{Sections: []Section{{ID: "a", Type: SectionText, Title: "T", Sections: []Section{block}}}}.Uses(BlockCoverage))
+	assert.False(t, Layout{Sections: []Section{written("a"), block}}.Uses(BlockWork))
+}
+
 func TestTemplate_Brand_ReplacesOnlyWhatTheLayoutSets(t *testing.T) {
 	branding := Branding{Company: "C", Accent: "#111111", Footer: "F"}
 

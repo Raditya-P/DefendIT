@@ -2,12 +2,14 @@ package report
 
 import (
 	"time"
+
+	"defendit/pkg/attack"
 )
 
 func scored(value float64) *float64 { return &value }
 
 // engagement is a finished flow against one host: three findings recorded out of order, with
-// the Markdown, pipes and control characters real tool output carries.
+// the Markdown, pipes and control characters real tool output carries, and two parts nobody tested.
 func engagement(template Template) Input {
 	layout, _ := Shipped(template)
 	return Input{
@@ -41,6 +43,10 @@ func engagement(template Template) Input {
 			{Title: "Write up", Status: "waiting"},
 			{Title: "Collect evidence", Status: "created", Subtask: true},
 		},
+		Coverage: &attack.Coverage{Findings: 3, Tested: 1, Gaps: []attack.Gap{
+			{Kind: attack.KindEndpoint, Address: "https://shop.example.com/cart|new", Suspected: "Verbose errors"},
+			{Kind: attack.KindService, Address: "10.0.0.5:22/tcp", Details: "ssh, OpenSSH 9.2p1"},
+		}},
 		Narrative: map[string]string{
 			"summary": "The shop has **one** serious problem.", "approach": "Only the shop was tested.",
 			"recommendations": "1. Fix the search\n2. Patch TLS", "attack": "First a scan.", "risk": "Customer data.", "priorities": "- Fund the fix",

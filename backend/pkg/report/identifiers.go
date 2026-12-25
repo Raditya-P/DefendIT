@@ -38,8 +38,8 @@ func Identifiers(place, text string) []Identifier {
 	return found
 }
 
-// Identifiers returns the distinct values of the narrative and the findings, each with the first
-// place it appears in, at most MaxIdentifiers of them.
+// Identifiers returns the distinct values of the narrative, the findings and the parts listed as not
+// tested, each with the first place it appears in, at most MaxIdentifiers of them.
 func (in Input) Identifiers() []Identifier {
 	var found []Identifier
 	seen := map[string]bool{}
@@ -57,6 +57,13 @@ func (in Input) Identifiers() []Identifier {
 	}
 	for _, f := range Sorted(in.Findings) {
 		collect(f.Title, f.Title, f.Target, f.CVE, f.Description, f.ProofOfConcept, f.Impact, f.Remediation)
+	}
+	if in.Layout.Uses(BlockCoverage) {
+		for _, gap := range in.listedGaps() {
+			if !gap.Altered {
+				collect(blockTitles[BlockCoverage], gap.Address)
+			}
+		}
 	}
 	return found
 }

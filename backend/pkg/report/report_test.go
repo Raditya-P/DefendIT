@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"defendit/pkg/attack"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -35,6 +37,7 @@ func TestReport_Markdown_OrdersTheClientReportAndItsFindings(t *testing.T) {
 		"#### Description", "#### Remediation",
 		"### 3. Directory listing on /static",
 		"#### Description", "#### Remediation",
+		"## What Was Not Tested",
 		"## Recommendations",
 		"## Appendix A. Severity Scale",
 		"## Appendix B. Work Performed",
@@ -57,6 +60,7 @@ func TestReport_Markdown_KeepsExploitationDetailOutOfTheLeadershipReport(t *test
 
 	assert.Equal(t, []string{
 		"# Assessment of shop.example.com", "## Summary for Leadership", "## Business Risk", "## Priorities", "## Results at a Glance",
+		"## What Was Not Tested",
 	}, headings(got))
 	assert.NotContains(t, got, "curl")
 	assert.NotContains(t, got, "CVSS:3.1")
@@ -74,7 +78,7 @@ func TestReport_Markdown_PlansOnlyWhatIsStillOpenInTheTechnicalReport(t *testing
 
 func TestReport_Markdown_SaysThatNothingWasFoundAndSkipsEmptyParts(t *testing.T) {
 	in := engagement(TemplateClient)
-	in.Findings, in.Work, in.Narrative = nil, nil, map[string]string{"summary": "  "}
+	in.Findings, in.Work, in.Coverage, in.Narrative = nil, nil, nil, map[string]string{"summary": "  "}
 
 	got := Markdown(in)
 
@@ -108,11 +112,12 @@ func TestReport_Sorted_PutsTheWorstFirstAndLeavesItsArgumentAlone(t *testing.T) 
 	assert.Equal(t, int64(5), in[0].ID)
 }
 
-// The files are what the shipped templates produced before they became data.
-func TestReport_Markdown_WritesTheShippedTemplatesAsBefore(t *testing.T) {
+// The files hold the whole documents, so that a change of any text or order shows in a diff.
+func TestReport_Markdown_WritesTheShippedTemplatesWordForWord(t *testing.T) {
 	for _, template := range []Template{TemplateClient, TemplateTechnical, TemplateExecutive} {
 		bare := engagement(template)
 		bare.Findings, bare.Work, bare.Narrative, bare.Client, bare.Branding = nil, nil, nil, "", Branding{}
+		bare.Coverage = &attack.Coverage{}
 
 		for file, in := range map[string]Input{string(template) + ".md": engagement(template), string(template) + "-empty.md": bare} {
 			want, err := os.ReadFile("testdata/" + file)

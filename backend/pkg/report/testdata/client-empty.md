@@ -6,6 +6,10 @@
 
 No findings were recorded during this engagement.
 
+## What Was Not Tested
+
+No hosts, ports, services or pages were recorded, so there is nothing to measure what was tested against.
+
 ## Appendix A. Severity Scale
 
 | Severity | CVSS 3.1 score | Meaning |

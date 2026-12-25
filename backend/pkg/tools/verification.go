@@ -124,8 +124,7 @@ func (f *findingReview) Handle(ctx context.Context, name string, args json.RawMe
 			logrus.Fields{"tool": name, "finding_id": action.FindingID.Int64()})).Error("failed to review a finding")
 		return "", fmt.Errorf("failed to review the finding: %w", err)
 	case !changed:
-		return fmt.Sprintf("finding #%d is left as it is: it already has the status %s or a person has edited it",
-			stored.ID, stored.Status), nil
+		return leftAsItIs(stored), nil
 	}
 	return fmt.Sprintf("finding #%d is now %s", stored.ID, stored.Status), nil
 }
@@ -190,6 +189,7 @@ func (fte *flowToolsExecutor) GetVerifierExecutor(cfg VerifierExecutorConfig) (C
 	add(BrowserToolName, NewBrowserTool(fte.flowID, taskID, subtaskID, fte.cfg.DataDir,
 		fte.cfg.ScraperPrivateURL, fte.cfg.ScraperPublicURL, fte.scp))
 	add(ReviewFindingToolName, NewFindingReviewTool(fte.flowID, taskID, subtaskID, fte.fp))
+	add(RecheckFindingToolName, NewFindingRecheckTool(fte.flowID, taskID, subtaskID, fte.db, fte.fp, terminal))
 
 	return ce, nil
 }

@@ -199,6 +199,7 @@ type verifierModel struct {
 	moves    []string
 	verdicts []any // the arguments of verification_result, or an error of the model
 
+	told     string   // the system prompt of the last check
 	asked    []string // what each check was asked
 	answered []string // what the agent read back from its done calls
 	calls    int
@@ -220,6 +221,7 @@ func (m *verifierModel) CallWithTools(
 	}
 
 	if offered[0].Function.Name == tools.VerificationResultToolName {
+		m.told = chain[0].Parts[0].(llms.TextContent).Text
 		m.asked = append(m.asked, chain[1].Parts[0].(llms.TextContent).Text)
 		next := m.verdicts[0]
 		m.verdicts = m.verdicts[1:]
@@ -384,6 +386,8 @@ func TestVerifier_PerformAgentChain_TellsTheAgentAndTheNextCheckWhatWasMissing(t
 	assert.NotContains(t, model.asked[0], "Of another subtask")
 	assert.NotContains(t, model.asked[0], "No scan was run.")
 	assert.Contains(t, model.asked[1], "No scan was run.")
+	assert.Contains(t, model.told, "call `recheck_finding` for it before you give a verdict")
+	assert.NotContains(t, model.told, "<no value>")
 	assert.Equal(t, []string{
 		"primary_agent>verifier: Not accepted. Not shown.\n\n- No scan was run.",
 		"primary_agent>verifier: Accepted. The record shows it.",

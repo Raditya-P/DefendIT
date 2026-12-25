@@ -66,6 +66,7 @@ func CreateDummyTemplateData() map[string]any {
 		"ReportResultToolName":       tools.ReportResultToolName,
 		"VerificationResultToolName": tools.VerificationResultToolName,
 		"ReviewFindingToolName":      tools.ReviewFindingToolName,
+		"RecheckFindingToolName":     tools.RecheckFindingToolName,
 		"BrowserEnabled":             true,
 		"PreviousProblems":           []string{"Test problem of an earlier check"},
 		"Findings": []database.Finding{{

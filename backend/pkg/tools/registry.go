@@ -59,6 +59,7 @@ const (
 	SearchAttackChainToolName  = "search_attack_chain"
 	VerificationResultToolName = "verification_result"
 	ReviewFindingToolName      = "review_finding"
+	RecheckFindingToolName     = "recheck_finding"
 	RunSubagentsToolName       = "run_subagents"
 	SubagentResultToolName     = "subagent_result"
 )
@@ -167,6 +168,7 @@ var toolsTypeMapping = map[string]ToolType{
 	SearchAttackChainToolName:  EnvironmentToolType,
 	VerificationResultToolName: StoreAgentResultToolType,
 	ReviewFindingToolName:      EnvironmentToolType,
+	RecheckFindingToolName:     EnvironmentToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -573,6 +575,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "Records your verdict on one finding this subtask recorded. " +
 			"It changes only a finding that is still open and that no person has edited.",
 		Parameters: reflector.Reflect(&ReviewFindingAction{}),
+	},
+	RecheckFindingToolName: {
+		Name: RecheckFindingToolName,
+		Description: "Tries to reproduce one finding this subtask recorded, with a few fixed GET requests to its target and fixed rules that read the answers. " +
+			"It fits a weakness in one query parameter of a page that needs no login. A finding it reproduces becomes confirmed; nothing else changes.",
+		Parameters: reflector.Reflect(&RecheckFindingAction{}),
 	},
 	UseSkillToolName: {
 		Name: UseSkillToolName,

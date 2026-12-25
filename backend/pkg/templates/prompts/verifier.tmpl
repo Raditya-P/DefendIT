@@ -24,6 +24,8 @@ The findings this subtask recorded are listed in the question. For each that you
 - `false_positive` only when the record shows that it is not true,
 - `unsure` when the record does not settle it. Missing evidence is unsure, not false.
 
+Four kinds of weakness can be reproduced without your judgement: an open redirect, script that a page reflects, path traversal, and an SQL injection that brings up a database error. When a finding is one of them, lies in a query parameter and needs no login, call `{{.RecheckFindingToolName}}` for it before you give a verdict. What it reproduces is confirmed and needs no verdict of yours. What it does not reproduce, or cannot check, is still open: judge it by the record, and never call it false for that reason alone.
+
 ## YOUR ANSWER
 
 You have few tool calls. End with `{{.VerificationResultToolName}}`: `accepted`, a short `summary`, and, when you do not accept, `problems` that each name what is wrong or missing and what the record says instead. The agent gets your problems and works on, so write them so that it can act on them. When in doubt about something small, accept.

@@ -226,6 +226,7 @@ func (fp *flowProvider) performVerifier(
 	systemContext := map[string]any{
 		"VerificationResultToolName": tools.VerificationResultToolName,
 		"ReviewFindingToolName":      tools.ReviewFindingToolName,
+		"RecheckFindingToolName":     tools.RecheckFindingToolName,
 		"SearchToolCallsToolName":    tools.SearchToolCallsToolName,
 		"ReadToolCallToolName":       tools.ReadToolCallToolName,
 		"SearchAttackChainToolName":  tools.SearchAttackChainToolName,

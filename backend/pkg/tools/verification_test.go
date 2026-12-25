@@ -125,7 +125,7 @@ func TestVerification_GetVerifierExecutor_OffersOnlyWhatReadsAndJudges(t *testin
 	}
 	assert.ElementsMatch(t, []string{
 		"verification_result", "search_tool_calls", "read_tool_call", "search_attack_chain",
-		"terminal", "file", "browser", "review_finding",
+		"terminal", "file", "browser", "review_finding", "recheck_finding",
 	}, offered)
 	assert.Equal(t, []string{"verification_result"}, executor.GetBarrierToolNames())
 }

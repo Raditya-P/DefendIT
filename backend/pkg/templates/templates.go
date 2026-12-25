@@ -308,6 +308,7 @@ var PromptVariables = map[PromptType][]string{
 	PromptTypeVerifier: {
 		"VerificationResultToolName",
 		"ReviewFindingToolName",
+		"RecheckFindingToolName",
 		"SearchToolCallsToolName",
 		"ReadToolCallToolName",
 		"SearchAttackChainToolName",

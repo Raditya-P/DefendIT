@@ -53,7 +53,7 @@ func selectArticles(sku string) ([]article, error) {
 }
 
 func syntaxError(near string) error {
-	return fmt.Errorf("SQL error: syntax error near %q in SELECT name, units FROM articles WHERE ...", near)
+	return fmt.Errorf("SQL error: syntax error near %q after SELECT name, units FROM articles WHERE", near)
 }
 
 type token struct {
@@ -95,7 +95,7 @@ func scanString(text string) (value, rest string, err error) {
 	for {
 		part, after, closed := strings.Cut(text, "'")
 		if !closed {
-			return "", "", errors.New("SQL error: unterminated quoted string in SELECT name, units FROM articles WHERE ...")
+			return "", "", errors.New("SQL error: unterminated quoted string after SELECT name, units FROM articles WHERE")
 		}
 		out.WriteString(part)
 		if !strings.HasPrefix(after, "'") {

@@ -18,6 +18,10 @@ import (
 	"github.com/vxcontrol/cloud/sdk"
 )
 
+// DefaultKEVCatalogURL is the copy of the catalog CISA keeps on GitHub: its own site answers
+// automated downloads with 403.
+const DefaultKEVCatalogURL = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
+
 type Config struct {
 	// === Core System Configuration ===
 	Debug   bool   `env:"DEBUG" envDefault:"false"`
@@ -97,6 +101,11 @@ type Config struct {
 	// DataIntegrityEnabled holds a tool call whose arguments carry a damaged or stand-in form
 	// of a value the flow has seen, and keeps exact values through chain summarization.
 	DataIntegrityEnabled bool `env:"DATA_INTEGRITY_ENABLED" envDefault:"true"`
+
+	// === Known Exploited Vulnerabilities ===
+	// KEVCatalogURL is where the newest catalog is downloaded from. Set but empty it turns the
+	// download off, which envDefault cannot express: it fills in an empty value as well.
+	KEVCatalogURL string `env:"KEV_CATALOG_URL"`
 
 	// === MCP Servers ===
 	MCPAllowedPrivateNetworks Networks `env:"MCP_ALLOWED_PRIVATE_NETWORKS"`
@@ -392,6 +401,10 @@ func NewConfig() (*Config, error) {
 		},
 	}); err != nil {
 		return nil, err
+	}
+
+	if _, set := os.LookupEnv("KEV_CATALOG_URL"); !set {
+		config.KEVCatalogURL = DefaultKEVCatalogURL
 	}
 
 	if err := config.ValidateTenantID(); err != nil {

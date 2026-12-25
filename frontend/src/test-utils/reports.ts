@@ -26,6 +26,7 @@ export const finding = (overrides: Partial<FindingFragmentFragment> = {}): Findi
     flowId: '7',
     id: '1',
     impact: '',
+    knownExploited: [],
     proofOfConcept: '',
     remediation: 'Use bound parameters.',
     severity: FindingSeverity.High,

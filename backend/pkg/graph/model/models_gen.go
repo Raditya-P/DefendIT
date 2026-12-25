@@ -290,26 +290,27 @@ type DefaultProvidersConfig struct {
 }
 
 type Finding struct {
-	ID             int64           `json:"id"`
-	Title          string          `json:"title"`
-	Severity       FindingSeverity `json:"severity"`
-	Status         FindingStatus   `json:"status"`
-	Source         FindingSource   `json:"source"`
-	CvssScore      *float64        `json:"cvssScore,omitempty"`
-	CvssVector     string          `json:"cvssVector"`
-	Cve            string          `json:"cve"`
-	Cwe            string          `json:"cwe"`
-	Target         string          `json:"target"`
-	Description    string          `json:"description"`
-	ProofOfConcept string          `json:"proofOfConcept"`
-	Impact         string          `json:"impact"`
-	Remediation    string          `json:"remediation"`
-	Edited         bool            `json:"edited"`
-	FlowID         int64           `json:"flowId"`
-	TaskID         *int64          `json:"taskId,omitempty"`
-	SubtaskID      *int64          `json:"subtaskId,omitempty"`
-	CreatedAt      time.Time       `json:"createdAt"`
-	UpdatedAt      time.Time       `json:"updatedAt"`
+	ID             int64             `json:"id"`
+	Title          string            `json:"title"`
+	Severity       FindingSeverity   `json:"severity"`
+	Status         FindingStatus     `json:"status"`
+	Source         FindingSource     `json:"source"`
+	CvssScore      *float64          `json:"cvssScore,omitempty"`
+	CvssVector     string            `json:"cvssVector"`
+	Cve            string            `json:"cve"`
+	Cwe            string            `json:"cwe"`
+	Target         string            `json:"target"`
+	Description    string            `json:"description"`
+	ProofOfConcept string            `json:"proofOfConcept"`
+	Impact         string            `json:"impact"`
+	Remediation    string            `json:"remediation"`
+	KnownExploited []*KnownExploited `json:"knownExploited"`
+	Edited         bool              `json:"edited"`
+	FlowID         int64             `json:"flowId"`
+	TaskID         *int64            `json:"taskId,omitempty"`
+	SubtaskID      *int64            `json:"subtaskId,omitempty"`
+	CreatedAt      time.Time         `json:"createdAt"`
+	UpdatedAt      time.Time         `json:"updatedAt"`
 }
 
 type Flow struct {
@@ -439,6 +440,12 @@ type KnowledgeFilter struct {
 	CodeLangs   []string              `json:"codeLangs,omitempty"`
 	FlowID      *int64                `json:"flowId,omitempty"`
 	Manual      *bool                 `json:"manual,omitempty"`
+}
+
+type KnownExploited struct {
+	Cve        string `json:"cve"`
+	ListedOn   string `json:"listedOn"`
+	Ransomware bool   `json:"ransomware"`
 }
 
 type McpGatewayServer struct {

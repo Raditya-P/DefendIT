@@ -98,6 +98,39 @@ func TestFinding_Handle_TellsTheAgentThatTheUsersVersionStays(t *testing.T) {
 	assert.Equal(t, "finding #5 (info) was edited by the user, whose version stays; continue with your work", answer)
 }
 
+func TestFinding_Handle_NamesTheStoredIdsKnownToBeExploited(t *testing.T) {
+	for name, tc := range map[string]struct {
+		stored database.Finding
+		want   string
+	}{
+		"an id used in ransomware attacks": {
+			database.Finding{ID: 7, Severity: database.FindingSeverityHigh, Cve: "cve-2021-44228"},
+			"finding #7 recorded (high); CVE-2021-44228 has been in CISA's catalog of known exploited vulnerabilities since 2021-12-10 and is used in ransomware attacks; continue with your work",
+		},
+		"an id without known use in ransomware attacks": {
+			database.Finding{ID: 7, Severity: database.FindingSeverityHigh, Cve: "CVE-2014-6271"},
+			"finding #7 recorded (high); CVE-2014-6271 has been in CISA's catalog of known exploited vulnerabilities since 2022-01-28; continue with your work",
+		},
+		"a finding the user edited": {
+			database.Finding{ID: 7, Severity: database.FindingSeverityHigh, Cve: "CVE-2014-6271", Edited: true},
+			"finding #7 (high) was edited by the user, whose version stays; CVE-2014-6271 has been in CISA's catalog of known exploited vulnerabilities since 2022-01-28; continue with your work",
+		},
+		"an id that is not listed": {
+			database.Finding{ID: 7, Severity: database.FindingSeverityHigh, Cve: "CVE-1999-0001"},
+			"finding #7 recorded (high); continue with your work",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			provider := &fakeFindingProvider{stored: tc.stored}
+
+			answer, err := NewFindingTool(1, nil, nil, provider).Handle(t.Context(), RecordFindingToolName, mustJSON(findingArgs(nil)))
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, answer)
+		})
+	}
+}
+
 func TestFinding_Handle_AsksTheAgentToRepairWhatCannotBeRecorded(t *testing.T) {
 	for name, tc := range map[string]struct {
 		args map[string]any

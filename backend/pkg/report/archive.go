@@ -197,7 +197,7 @@ func writeCSV(w io.Writer, findings []Finding) error {
 	table := csv.NewWriter(w)
 	rows := [][]string{{
 		"id", "title", "severity", "cvss_score", "cvss_vector", "cve", "cwe", "target", "status",
-		"description", "impact", "proof_of_concept", "remediation",
+		"description", "impact", "proof_of_concept", "remediation", "known_exploited",
 	}}
 	for _, f := range Sorted(findings) {
 		rating := ""
@@ -206,7 +206,7 @@ func writeCSV(w io.Writer, findings []Finding) error {
 		}
 		rows = append(rows, []string{
 			fmt.Sprint(f.ID), f.Title, string(f.Severity), rating, f.Vector, f.CVE, f.CWE, f.Target, f.Status,
-			f.Description, f.Impact, f.ProofOfConcept, f.Remediation,
+			f.Description, f.Impact, f.ProofOfConcept, f.Remediation, f.exploitation(nil),
 		})
 	}
 	for _, row := range rows {

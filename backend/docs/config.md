@@ -1894,6 +1894,14 @@ Left empty, MCP servers are reached on public addresses over `https://` only. Se
 
 See [Exact Values and Recall](integrity_and_recall.md).
 
+### Known Exploited Vulnerabilities
+
+| Option        | Environment Variable | Default Value | Description |
+| ------------- | -------------------- | ------------- | ----------- |
+| KEVCatalogURL | `KEV_CATALOG_URL`    | `https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json` | Where CISA's catalog of known exploited vulnerabilities is downloaded from, at the start and once a day |
+
+An empty value turns the download off; the catalog of the build is used then. A variable that is not set at all means the default. See [Known Exploited Vulnerabilities](known_exploited.md).
+
 ### Saved Sandbox Files
 
 | Option                   | Environment Variable         | Default Value | Description                                                          |

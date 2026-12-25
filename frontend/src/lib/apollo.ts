@@ -636,6 +636,9 @@ export const createCache = () =>
             AssistantLog: {
                 fields: { ...preserveDeliveredResult },
             },
+            Finding: {
+                fields: { knownExploited: { ...replaceWithIncoming } },
+            },
             FlowFile: {
                 keyFields: ['flowId', 'id'],
             },

@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"defendit/pkg/kev"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -78,6 +80,24 @@ func TestArchive_WriteArchive_KeepsHostileTextFromRunningInASpreadsheet(t *testi
 	assert.Equal(t, "'@SUM(A1)", rows[1][7])
 	assert.Equal(t, "a=b", rows[1][9])
 	assert.Equal(t, "'+1", rows[1][10])
+}
+
+func TestArchive_WriteArchive_NamesTheIdsKnownToBeExploited(t *testing.T) {
+	files := pack(t, []Finding{
+		{ID: 1, Severity: SeverityHigh, KnownExploited: []kev.Entry{{CVE: "CVE-2021-44228", Added: "2021-12-10", Due: "2021-12-24", Ransomware: true}}},
+		{ID: 2, Severity: SeverityLow, CVE: "CVE-1999-0001"},
+	}, nil, 0)
+
+	rows, err := csv.NewReader(strings.NewReader(files["findings.csv"])).ReadAll()
+	require.NoError(t, err)
+	require.Len(t, rows, 3)
+	assert.Equal(t, []string{"known_exploited", "Yes: CVE-2021-44228 listed by CISA since 2021-12-10, used in ransomware attacks", ""},
+		[]string{rows[0][13], rows[1][13], rows[2][13]})
+
+	var findings []map[string]any
+	require.NoError(t, json.Unmarshal([]byte(files["findings.json"]), &findings))
+	assert.Equal(t, []any{map[string]any{"cve": "CVE-2021-44228", "added": "2021-12-10", "due": "2021-12-24", "ransomware": true}}, findings[0]["known_exploited"])
+	assert.NotContains(t, findings[1], "known_exploited")
 }
 
 func TestArchive_WriteArchive_WritesAnEmptyListWithoutFindings(t *testing.T) {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FindingFragmentFragment } from '@/graphql/types';
 
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { FindingSeverity, FindingStatus } from '@/graphql/types';
 import { finding } from '@/test-utils/reports';
 
@@ -50,6 +51,50 @@ describe('FlowFindings', () => {
 
         expect(screen.getByText('Use bound parameters.')).toBeInTheDocument();
         expect(screen.queryByRole('heading', { name: 'Impact' })).not.toBeInTheDocument();
+    });
+
+    it('says which findings are exploited in real attacks', async () => {
+        const user = userEvent.setup({ delay: null });
+        state.findings = [
+            finding({
+                cve: 'CVE-2021-44228, CVE-2014-6271',
+                knownExploited: [
+                    { cve: 'CVE-2021-44228', listedOn: '2021-12-10', ransomware: true },
+                    { cve: 'CVE-2014-6271', listedOn: '2022-01-28', ransomware: false },
+                ],
+            }),
+            finding({ cve: 'CVE-1999-0001', id: '2', title: 'Old mail server' }),
+        ];
+        render(
+            <TooltipProvider delayDuration={0}>
+                <FlowFindings />
+            </TooltipProvider>,
+        );
+
+        expect(screen.getByRole('button', { name: /^Old mail server/ })).not.toHaveTextContent(/exploited/i);
+        await user.hover(screen.getByText('Known exploited'));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(
+            'CVE-2021-44228 is exploited in real attacks, ransomware included. Listed by CISA since 2021-12-10.CVE-2014-6271 is exploited in real attacks. Listed by CISA since 2022-01-28.',
+        );
+    });
+
+    it('explains the exploitation in the details as well, which need no pointer', async () => {
+        const user = userEvent.setup({ delay: null });
+        state.findings = [
+            finding({ knownExploited: [{ cve: 'CVE-2014-6271', listedOn: '2022-01-28', ransomware: false }] }),
+        ];
+        render(
+            <TooltipProvider>
+                <FlowFindings />
+            </TooltipProvider>,
+        );
+
+        screen.getByRole('button', { name: /^SQL injection in search/ }).focus();
+        await user.keyboard('{Enter}');
+
+        expect(
+            screen.getByText('CVE-2014-6271 is exploited in real attacks. Listed by CISA since 2022-01-28.'),
+        ).toBeInTheDocument();
     });
 
     it('saves an edited finding', async () => {

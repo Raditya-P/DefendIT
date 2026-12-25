@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"defendit/pkg/attack"
+	"defendit/pkg/kev"
 )
 
 type Finding struct {
@@ -28,6 +29,9 @@ type Finding struct {
 	Impact         string   `json:"impact"`
 	Remediation    string   `json:"remediation"`
 	Status         string   `json:"status"`
+	// KnownExploited holds what CISA's catalog says about the CVE ids of the finding. Empty means
+	// that none is listed, not that none is exploited.
+	KnownExploited []kev.Entry `json:"known_exploited,omitempty"`
 }
 
 // Work is one task or subtask of the flow, in the order it ran.
@@ -342,12 +346,26 @@ func (f Finding) rating(words lexicon) string {
 	return fmt.Sprintf("%s (%.1f)", words.text(f.Severity.title()), *f.Score)
 }
 
+func (f Finding) exploitation(words lexicon) string {
+	if len(f.KnownExploited) == 0 {
+		return ""
+	}
+	listed := make([]string, len(f.KnownExploited))
+	for i, entry := range f.KnownExploited {
+		listed[i] = fmt.Sprintf(words.text("%s listed by CISA since %s"), entry.CVE, entry.Added)
+		if entry.Ransomware {
+			listed[i] += ", " + words.text("used in ransomware attacks")
+		}
+	}
+	return words.text("Yes") + ": " + strings.Join(listed, "; ")
+}
+
 func (d *document) chapters(findings []Finding, level int) {
 	for i, finding := range findings {
 		d.heading(level+1, fmt.Sprintf("%d. %s", i+1, finding.Title))
 
 		facts := [][]string{{d.words.text("Severity"), finding.rating(d.words)}, {d.words.text("Affected"), finding.Target}, {d.words.text("Status"), d.words.text(humanStatus(finding.Status))}}
-		for _, fact := range [][]string{{d.words.text("CVSS vector"), finding.Vector}, {"CVE", finding.CVE}, {"CWE", finding.CWE}} {
+		for _, fact := range [][]string{{d.words.text("CVSS vector"), finding.Vector}, {"CVE", finding.CVE}, {d.words.text("Known exploited"), finding.exploitation(d.words)}, {"CWE", finding.CWE}} {
 			if fact[1] != "" {
 				facts = append(facts, fact)
 			}

@@ -3,6 +3,7 @@ package models
 import (
 	"fmt"
 	"net"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -161,6 +162,12 @@ func (m *ServerSettingsFormModel) BuildForm() tea.Cmd {
 		locale.ServerSettingsLiveBrowser,
 		locale.ServerSettingsLiveBrowserDesc,
 		config.LiveBrowserEnabled,
+	))
+	fields = append(fields, m.createTextField("kev_catalog_url",
+		locale.ServerSettingsKEVCatalogURL,
+		locale.ServerSettingsKEVCatalogURLDesc,
+		config.KEVCatalogURL,
+		false,
 	))
 
 	// proxy: url, username, password
@@ -532,6 +539,8 @@ func (m *ServerSettingsFormModel) GetHelpContent() string {
 			sections = append(sections, locale.ServerSettingsArtifactsLimitHelp)
 		case "live_browser_enabled":
 			sections = append(sections, locale.ServerSettingsLiveBrowserHelp)
+		case "kev_catalog_url":
+			sections = append(sections, locale.ServerSettingsKEVCatalogURLHelp)
 		case "proxy_url":
 			sections = append(sections, locale.ServerSettingsProxyURLHelp)
 		case "http_client_timeout":
@@ -582,6 +591,7 @@ func (m *ServerSettingsFormModel) HandleSave() error {
 		ArtifactsMaxFlowMB:       cfg.ArtifactsMaxFlowMB,
 		ArtifactsMaxFiles:        cfg.ArtifactsMaxFiles,
 		LiveBrowserEnabled:       cfg.LiveBrowserEnabled,
+		KEVCatalogURL:            cfg.KEVCatalogURL,
 		ProxyURL:                 cfg.ProxyURL,
 		HTTPClientTimeout:        cfg.HTTPClientTimeout,
 		TerminalToolTimeout:      cfg.TerminalToolTimeout,
@@ -681,6 +691,13 @@ func (m *ServerSettingsFormModel) HandleSave() error {
 				return fmt.Errorf("invalid value for the live browser: must be 'true' or 'false'")
 			}
 			newCfg.LiveBrowserEnabled.Value = value
+		case "kev_catalog_url":
+			if value != "" {
+				if address, err := url.Parse(value); err != nil || address.Host == "" || (address.Scheme != "https" && address.Scheme != "http") {
+					return fmt.Errorf("invalid address of the catalog of known exploited vulnerabilities: must be https:// or http:// followed by a host")
+				}
+			}
+			newCfg.KEVCatalogURL.Value = value
 		case "proxy_url":
 			newCfg.ProxyURL.Value = value
 		case "proxy_username":

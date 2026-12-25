@@ -169,3 +169,39 @@ func TestServerSettingsForm_HandleSave_SavesTheSwitchOfTheLiveBrowser(t *testing
 		})
 	}
 }
+
+func TestServerSettingsForm_HandleSave_KeepsTheCatalogDownloadUnlessItsAddressIsCleared(t *testing.T) {
+	const github = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
+	for _, tc := range []struct {
+		name, line, want, err string
+	}{
+		{"a .env from before the variable gets the default", "", github, ""},
+		{"a cleared address stays empty", "KEV_CATALOG_URL=\n", "", ""},
+		{"an own mirror is saved", "KEV_CATALOG_URL=http://mirror.example.com/kev.json\n", "http://mirror.example.com/kev.json", ""},
+		{"a host without a scheme is refused", "KEV_CATALOG_URL=mirror.example.com\n", "mirror.example.com", "must be https:// or http:// followed by a host"},
+		{"an address without a host is refused", "KEV_CATALOG_URL=https:///kev.json\n", "https:///kev.json", "must be https:// or http:// followed by a host"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			example := exampleEnv(t)
+			env := bytes.Replace(example, []byte("\nKEV_CATALOG_URL="+github+"\n"), []byte("\n"+tc.line), 1)
+			if bytes.Equal(env, example) {
+				t.Fatal(".env.example has no KEV_CATALOG_URL line with the default address")
+			}
+			c := controllerOver(t, env, checker.CheckResult{})
+			form := NewServerSettingsFormModel(c, styles.New(), window.New())
+			form.BuildForm()
+
+			err := form.HandleSave()
+
+			if tc.err == "" && err != nil {
+				t.Fatalf("HandleSave() = %v, want the address saved", err)
+			}
+			if tc.err != "" && (err == nil || !strings.Contains(err.Error(), tc.err)) {
+				t.Fatalf("HandleSave() = %v, want %q", err, tc.err)
+			}
+			if saved, _ := c.GetVar("KEV_CATALOG_URL"); saved.Value != tc.want {
+				t.Errorf("KEV_CATALOG_URL = %q, want %q", saved.Value, tc.want)
+			}
+		})
+	}
+}

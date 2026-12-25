@@ -44,6 +44,7 @@ export const makeFinding = (overrides: Partial<FindingFragmentFragment> = {}): F
         flowId: '5',
         id: '81',
         impact: 'Full read of the database.',
+        knownExploited: [],
         proofOfConcept: "```\ncurl 'https://shop.example.com/search?q=1%27'\n```",
         remediation: 'Use bound parameters.',
         severity: FindingSeverity.Critical,

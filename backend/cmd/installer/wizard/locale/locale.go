@@ -1544,6 +1544,8 @@ Examples:
 	ServerSettingsMCPPrivateNetworksDesc = "Comma-separated private IPs/CIDRs an MCP server may be in (empty: public addresses only)"
 	ServerSettingsLiveBrowser            = "Live Browser"
 	ServerSettingsLiveBrowserDesc        = "A Chrome session per flow that agents work in and users watch and control"
+	ServerSettingsKEVCatalogURL          = "Known Exploited Vulnerabilities"
+	ServerSettingsKEVCatalogURLDesc      = "Address CISA's catalog is downloaded from once a day; leave empty to turn the download off"
 
 	ServerSettingsArtifactsAutosave      = "Save Sandbox Files"
 	ServerSettingsArtifactsAutosaveDesc  = "Copy new and changed files under /work to the storage of the flow (true/false)"
@@ -1682,6 +1684,10 @@ When enabled, all certificate validation is bypassed, making connections vulnera
 	ServerSettingsLiveBrowserHelp = `Gives every flow a real Chrome that agents use over many steps. Users watch it in the Browser tab of the flow and can act in it, for example to sign in.
 
 It runs as the "browser" service of the stack, on a network it shares with DefendIT only. It reaches private networks, because internal tests need them; set LIVE_BROWSER_SCOPE in .env to hold it to the scope of a test.`
+
+	ServerSettingsKEVCatalogURLHelp = `DefendIT marks findings whose CVE is in CISA's catalog of known exploited vulnerabilities, and downloads the newest catalog once a day.
+
+The address given here has to answer with the JSON file CISA publishes, so it can also be a mirror inside your network. Nothing about this installation is sent. Without an address DefendIT uses the catalog its version shipped with.`
 
 	ServerSettingsMCPPrivateNetworksHelp = `Private networks in which users may connect MCP servers.
 
@@ -2812,6 +2818,7 @@ const (
 	EnvDesc_ARTIFACTS_MAX_FLOW_MB              = "Saved Files: Limit per Flow"
 	EnvDesc_ARTIFACTS_MAX_FILES                = "Saved Files: Number per Flow"
 	EnvDesc_LIVE_BROWSER_ENABLED               = "Live Browser"
+	EnvDesc_KEV_CATALOG_URL                    = "Known Exploited Vulnerabilities: Catalog Address"
 	EnvDesc_COOKIE_SIGNING_SALT                = "DefendIT Cookie Signing Salt"
 	EnvDesc_DATABASE_EXTENSIONS_SCHEMA         = "PostgreSQL Extensions Schema"
 	EnvDesc_DATABASE_SEARCH_PATH_VIA_OPTIONS   = "PostgreSQL Search Path via Options"

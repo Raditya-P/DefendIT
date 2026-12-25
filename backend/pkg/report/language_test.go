@@ -3,12 +3,15 @@ package report
 import (
 	"testing"
 
+	"defendit/pkg/kev"
+
 	"github.com/stretchr/testify/assert"
 )
 
 func TestLanguage_Markdown_WritesTheFixedTextsInTheLanguageOfTheReport(t *testing.T) {
 	in := engagement(TemplateClient)
 	in.Language = "Bahasa Indonesia"
+	in.Findings[1].KnownExploited = []kev.Entry{{CVE: "CVE-2021-44228", Added: "2021-12-10", Ransomware: true}}
 
 	got := Markdown(in)
 
@@ -37,6 +40,7 @@ func TestLanguage_Markdown_WritesTheFixedTextsInTheLanguageOfTheReport(t *testin
 	assert.Contains(t, got, "Host, port, layanan, dan halaman yang tercatat: 6, terdiri dari 3 dengan temuan, 1 dengan catatan pengujian tanpa temuan, dan 2 tanpa catatan pengujian.")
 	assert.Contains(t, got, "| Layanan | 10.0.0.5:22/tcp | ssh, OpenSSH 9.2p1 |")
 	assert.Contains(t, got, "| Vektor CVSS | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H |")
+	assert.Contains(t, got, "| Diketahui dieksploitasi | Ya: CVE-2021-44228 tercantum di CISA sejak 2021-12-10, dipakai dalam serangan ransomware |")
 	assert.Contains(t, got, "| High | 7.0 - 8.9 | Bisa dieksploitasi dengan dampak serius. Prioritaskan perbaikannya. |")
 }
 

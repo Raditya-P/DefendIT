@@ -8,6 +8,7 @@ import (
 
 	"defendit/pkg/database"
 	"defendit/pkg/graph/subscriptions"
+	"defendit/pkg/kev"
 	"defendit/pkg/report"
 	"defendit/pkg/tools"
 
@@ -124,6 +125,7 @@ func ReportFinding(finding database.Finding) report.Finding {
 		Impact:         finding.Impact,
 		Remediation:    finding.Remediation,
 		Status:         string(finding.Status),
+		KnownExploited: kev.Lookup(finding.Cve),
 	}
 	if finding.CvssScore.Valid {
 		converted.Score = &finding.CvssScore.Float64

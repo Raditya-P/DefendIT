@@ -625,6 +625,17 @@ func TestConverter_ConvertPlugins_GiveEachPluginItsOwnSkills(t *testing.T) {
 	}, plugins)
 }
 
+func TestConverter_ConvertFinding_NamesTheIdsKnownToBeExploited(t *testing.T) {
+	listed := ConvertFinding(database.Finding{Cve: "CVE-2014-6271 / CVE-2021-44228"})
+	assert.Equal(t, []*model.KnownExploited{
+		{Cve: "CVE-2014-6271", ListedOn: "2022-01-28", Ransomware: false},
+		{Cve: "CVE-2021-44228", ListedOn: "2021-12-10", Ransomware: true},
+	}, listed.KnownExploited)
+
+	unlisted := ConvertFinding(database.Finding{Cve: "CVE-1999-0001"})
+	assert.Equal(t, []*model.KnownExploited{}, unlisted.KnownExploited)
+}
+
 func TestConverter_ConvertFlowReport_CarriesWhatTheTemplateOverrides(t *testing.T) {
 	got := ConvertFlowReport(database.FlowReport{
 		Template: database.ReportKindCustom, TemplateName: "Board", Diagnostics: []byte(`[]`),

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"defendit/pkg/database"
+	"defendit/pkg/kev"
 	"defendit/pkg/report"
 
 	"github.com/sirupsen/logrus"
@@ -83,10 +84,22 @@ func (f *finding) Handle(ctx context.Context, name string, args json.RawMessage)
 	if stored.CvssScore.Valid {
 		rating = fmt.Sprintf("%s, CVSS %.1f", rating, stored.CvssScore.Float64)
 	}
+	exploited := exploitedNote(stored.Cve)
 	if stored.Edited {
-		return fmt.Sprintf("finding #%d (%s) was edited by the user, whose version stays; continue with your work", stored.ID, rating), nil
+		return fmt.Sprintf("finding #%d (%s) was edited by the user, whose version stays%s; continue with your work", stored.ID, rating, exploited), nil
 	}
-	return fmt.Sprintf("finding #%d recorded (%s); continue with your work", stored.ID, rating), nil
+	return fmt.Sprintf("finding #%d recorded (%s)%s; continue with your work", stored.ID, rating, exploited), nil
+}
+
+func exploitedNote(cve string) string {
+	var note strings.Builder
+	for _, entry := range kev.Lookup(cve) {
+		fmt.Fprintf(&note, "; %s has been in CISA's catalog of known exploited vulnerabilities since %s", entry.CVE, entry.Added)
+		if entry.Ransomware {
+			note.WriteString(" and is used in ransomware attacks")
+		}
+	}
+	return note.String()
 }
 
 func (a RecordFindingAction) missing() []string {

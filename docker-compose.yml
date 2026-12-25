@@ -53,6 +53,7 @@ services:
       - MCP_GATEWAY_URL=${MCP_GATEWAY_URL:-}
       - MCP_GATEWAY_KEY=${MCP_GATEWAY_KEY:-}
       - DATA_INTEGRITY_ENABLED=${DATA_INTEGRITY_ENABLED:-true}
+      - KEV_CATALOG_URL=${KEV_CATALOG_URL-https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json}
       - ARTIFACTS_AUTOSAVE_ENABLED=${ARTIFACTS_AUTOSAVE_ENABLED:-true}
       - ARTIFACTS_MAX_FILE_MB=${ARTIFACTS_MAX_FILE_MB:-50}
       - ARTIFACTS_MAX_FLOW_MB=${ARTIFACTS_MAX_FLOW_MB:-500}

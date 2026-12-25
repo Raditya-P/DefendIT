@@ -18,6 +18,7 @@ import (
 	"defendit/cmd/installer/loader"
 	"defendit/cmd/installer/state"
 	"defendit/cmd/installer/wizard/locale"
+	"defendit/pkg/config"
 )
 
 const (
@@ -2332,6 +2333,7 @@ type ServerSettingsConfig struct {
 	ArtifactsMaxFlowMB       loader.EnvVar // ARTIFACTS_MAX_FLOW_MB
 	ArtifactsMaxFiles        loader.EnvVar // ARTIFACTS_MAX_FILES
 	LiveBrowserEnabled       loader.EnvVar // LIVE_BROWSER_ENABLED
+	KEVCatalogURL            loader.EnvVar // KEV_CATALOG_URL
 	ProxyURL                 loader.EnvVar // PROXY_URL
 	HTTPClientTimeout        loader.EnvVar // HTTP_CLIENT_TIMEOUT
 	TerminalToolTimeout      loader.EnvVar // TERMINAL_TOOL_TIMEOUT
@@ -2368,6 +2370,7 @@ func (c *controller) GetServerSettingsConfig() *ServerSettingsConfig {
 		"ARTIFACTS_MAX_FLOW_MB",
 		"ARTIFACTS_MAX_FILES",
 		"LIVE_BROWSER_ENABLED",
+		"KEV_CATALOG_URL",
 		"PROXY_URL",
 		"HTTP_CLIENT_TIMEOUT",
 		"TERMINAL_TOOL_TIMEOUT",
@@ -2395,6 +2398,7 @@ func (c *controller) GetServerSettingsConfig() *ServerSettingsConfig {
 		"TERMINAL_TOOL_TIMEOUT":            "600",
 		"EXTERNAL_SSL_INSECURE":            "false",
 		"LIVE_BROWSER_ENABLED":             "true",
+		"KEV_CATALOG_URL":                  config.DefaultKEVCatalogURL,
 		"DATABASE_EXTENSIONS_SCHEMA":       "public",
 		"DATABASE_SEARCH_PATH_VIA_OPTIONS": "false",
 		"ARTIFACTS_AUTOSAVE_ENABLED":       "true",
@@ -2408,6 +2412,13 @@ func (c *controller) GetServerSettingsConfig() *ServerSettingsConfig {
 			v.Default = defaultValue
 			vars[varName] = v
 		}
+	}
+
+	// An empty address turns the download off, so a .env that does not name the variable yet must
+	// not have it saved as an empty one.
+	if v := vars["KEV_CATALOG_URL"]; !v.IsPresent() && !v.IsChanged {
+		v.Value, v.IsChanged = v.Default, true
+		vars["KEV_CATALOG_URL"] = v
 	}
 
 	cfg := &ServerSettingsConfig{
@@ -2429,6 +2440,7 @@ func (c *controller) GetServerSettingsConfig() *ServerSettingsConfig {
 		ArtifactsMaxFlowMB:       vars["ARTIFACTS_MAX_FLOW_MB"],
 		ArtifactsMaxFiles:        vars["ARTIFACTS_MAX_FILES"],
 		LiveBrowserEnabled:       vars["LIVE_BROWSER_ENABLED"],
+		KEVCatalogURL:            vars["KEV_CATALOG_URL"],
 		ProxyURL:                 vars["PROXY_URL"],
 		HTTPClientTimeout:        vars["HTTP_CLIENT_TIMEOUT"],
 		TerminalToolTimeout:      vars["TERMINAL_TOOL_TIMEOUT"],
@@ -2483,6 +2495,7 @@ func (c *controller) UpdateServerSettingsConfig(config *ServerSettingsConfig) er
 		"ARTIFACTS_MAX_FLOW_MB":            config.ArtifactsMaxFlowMB.Value,
 		"ARTIFACTS_MAX_FILES":              config.ArtifactsMaxFiles.Value,
 		"LIVE_BROWSER_ENABLED":             config.LiveBrowserEnabled.Value,
+		"KEV_CATALOG_URL":                  config.KEVCatalogURL.Value,
 		"PROXY_URL":                        proxyURL,
 		"HTTP_CLIENT_TIMEOUT":              config.HTTPClientTimeout.Value,
 		"TERMINAL_TOOL_TIMEOUT":            config.TerminalToolTimeout.Value,
@@ -2522,6 +2535,7 @@ func (c *controller) ResetServerSettingsConfig() *ServerSettingsConfig {
 		"ARTIFACTS_MAX_FLOW_MB",
 		"ARTIFACTS_MAX_FILES",
 		"LIVE_BROWSER_ENABLED",
+		"KEV_CATALOG_URL",
 		"PROXY_URL",
 		"HTTP_CLIENT_TIMEOUT",
 		"TERMINAL_TOOL_TIMEOUT",
@@ -2806,6 +2820,7 @@ func (c *controller) getVariableDescription(varName string) string {
 		"ARTIFACTS_MAX_FLOW_MB":              locale.EnvDesc_ARTIFACTS_MAX_FLOW_MB,
 		"ARTIFACTS_MAX_FILES":                locale.EnvDesc_ARTIFACTS_MAX_FILES,
 		"LIVE_BROWSER_ENABLED":               locale.EnvDesc_LIVE_BROWSER_ENABLED,
+		"KEV_CATALOG_URL":                    locale.EnvDesc_KEV_CATALOG_URL,
 		"COOKIE_SIGNING_SALT":                locale.EnvDesc_COOKIE_SIGNING_SALT,
 		"PROXY_URL":                          locale.EnvDesc_PROXY_URL,
 		"EXTERNAL_SSL_CA_PATH":               locale.EnvDesc_EXTERNAL_SSL_CA_PATH,
@@ -3130,6 +3145,7 @@ var criticalVariables = map[string]bool{
 	"ARTIFACTS_MAX_FLOW_MB":            true,
 	"ARTIFACTS_MAX_FILES":              true,
 	"LIVE_BROWSER_ENABLED":             true,
+	"KEV_CATALOG_URL":                  true,
 	"COOKIE_SIGNING_SALT":              true,
 	"PROXY_URL":                        true,
 	"EXTERNAL_SSL_CA_PATH":             true,

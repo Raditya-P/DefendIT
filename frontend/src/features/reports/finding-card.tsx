@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { t } from '@/lib/i18n';
 
 import { findingStatusLabels, severityLabels } from './report-labels';
@@ -16,6 +17,14 @@ interface FindingCardProps {
     onDelete: (finding: FindingFragmentFragment) => void;
     onEdit: (finding: FindingFragmentFragment) => void;
 }
+
+const describeExploitation = ({ cve, listedOn, ransomware }: FindingFragmentFragment['knownExploited'][number]) =>
+    ransomware
+        ? t('{cve} is exploited in real attacks, ransomware included. Listed by CISA since {listedOn}.', {
+              cve,
+              listedOn,
+          })
+        : t('{cve} is exploited in real attacks. Listed by CISA since {listedOn}.', { cve, listedOn });
 
 export function FindingCard({ finding, onDelete, onEdit }: FindingCardProps) {
     const severity = severityLabels[finding.severity];
@@ -27,6 +36,7 @@ export function FindingCard({ finding, onDelete, onEdit }: FindingCardProps) {
         { text: finding.remediation, title: t('Remediation') },
     ].filter(({ text }) => text.trim());
     const references = [finding.cve, finding.cwe, finding.cvssVector].filter(Boolean);
+    const exploitation = finding.knownExploited.map(describeExploitation);
 
     return (
         <Card>
@@ -42,6 +52,18 @@ export function FindingCard({ finding, onDelete, onEdit }: FindingCardProps) {
                                     {typeof finding.cvssScore === 'number' && ` ${finding.cvssScore.toFixed(1)}`}
                                 </Badge>
                                 <Badge variant={status.variant}>{status.label}</Badge>
+                                {exploitation.length > 0 && (
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Badge variant="red">{t('Known exploited')}</Badge>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-80">
+                                            {exploitation.map((text) => (
+                                                <p key={text}>{text}</p>
+                                            ))}
+                                        </TooltipContent>
+                                    </Tooltip>
+                                )}
                                 {finding.target && (
                                     <code className="text-muted-foreground text-xs break-all">{finding.target}</code>
                                 )}
@@ -70,6 +92,13 @@ export function FindingCard({ finding, onDelete, onEdit }: FindingCardProps) {
                         {references.length > 0 && (
                             <div className="text-muted-foreground font-mono text-xs break-all">
                                 {references.join(' · ')}
+                            </div>
+                        )}
+                        {exploitation.length > 0 && (
+                            <div>
+                                {exploitation.map((text) => (
+                                    <p key={text}>{text}</p>
+                                ))}
                             </div>
                         )}
                         {parts.map(({ text, title }) => (

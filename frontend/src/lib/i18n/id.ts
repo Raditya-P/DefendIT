@@ -805,6 +805,7 @@ export const id = {
     'Knowledge question': 'Pertanyaan knowledge',
     'Knowledge renamed successfully': 'Nama knowledge berhasil diubah',
     Knowledges: 'Knowledge',
+    'Known exploited': 'Diketahui dieksploitasi',
     Language: 'Bahasa',
     Laptop: 'Laptop',
     'Larger text': 'Perbesar teks',
@@ -1791,6 +1792,10 @@ export const id = {
     '{count} {items} could not be read': '{count} {items} tidak dapat dibaca',
     '{count} {items} deleted': '{count} {items} dihapus',
     '{current} of {count}': '{current} dari {count}',
+    '{cve} is exploited in real attacks, ransomware included. Listed by CISA since {listedOn}.':
+        '{cve} dieksploitasi dalam serangan nyata, termasuk ransomware. Tercantum di CISA sejak {listedOn}.',
+    '{cve} is exploited in real attacks. Listed by CISA since {listedOn}.':
+        '{cve} dieksploitasi dalam serangan nyata. Tercantum di CISA sejak {listedOn}.',
     '{days}d ago': '{days} hari lalu',
     '{hours}h ago': '{hours} jam lalu',
     '{label} and higher': '{label} ke atas',

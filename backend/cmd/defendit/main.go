@@ -23,6 +23,7 @@ import (
 	"defendit/pkg/database"
 	"defendit/pkg/docker"
 	"defendit/pkg/graph/subscriptions"
+	"defendit/pkg/kev"
 	"defendit/pkg/livebrowser"
 	obs "defendit/pkg/observability"
 	"defendit/pkg/observability/profiling"
@@ -31,6 +32,7 @@ import (
 	router "defendit/pkg/server"
 	"defendit/pkg/server/update"
 	"defendit/pkg/shell"
+	"defendit/pkg/system"
 	"defendit/pkg/version"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -219,6 +221,12 @@ func main() {
 	} else {
 		updates = built
 		go updates.Run(ctx)
+	}
+
+	if httpClient, err := system.GetHTTPClient(cfg); err != nil {
+		logrus.WithError(err).Warn("the catalog of known exploited vulnerabilities stays the one of this build")
+	} else {
+		go kev.KeepCurrent(ctx, httpClient, cfg.KEVCatalogURL)
 	}
 
 	if cfg.PprofAddr != "" {

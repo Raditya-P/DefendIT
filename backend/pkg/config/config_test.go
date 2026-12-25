@@ -125,7 +125,7 @@ func clearConfigEnv(t *testing.T) {
 		"DOCKER_PUBLIC_IP", "DOCKER_WORK_DIR", "DOCKER_DEFAULT_IMAGE", "DOCKER_DEFAULT_IMAGE_FOR_PENTEST", "TERMINAL_TOOL_TIMEOUT",
 		"SERVER_PORT", "SERVER_HOST", "SERVER_USE_SSL", "SERVER_SSL_KEY", "SERVER_SSL_CRT",
 		"STATIC_URL", "STATIC_DIR", "CORS_ORIGINS", "COOKIE_SIGNING_SALT", "MCP_ALLOWED_PRIVATE_NETWORKS", "MCP_GATEWAY_URL", "MCP_GATEWAY_KEY",
-		"DATA_INTEGRITY_ENABLED",
+		"DATA_INTEGRITY_ENABLED", "KEV_CATALOG_URL",
 		"ARTIFACTS_AUTOSAVE_ENABLED", "ARTIFACTS_MAX_FILE_MB", "ARTIFACTS_MAX_FLOW_MB", "ARTIFACTS_MAX_FILES",
 		"SCRAPER_PUBLIC_URL", "SCRAPER_PRIVATE_URL",
 		"OPEN_AI_KEY", "OPEN_AI_SERVER_URL",
@@ -260,6 +260,32 @@ func TestConfig_NewConfig_FillsDefaultsForAnEmptyEnvironment(t *testing.T) {
 	assert.Equal(t, 3, config.AgentConcurrentSubagents)
 	assert.Equal(t, "balanced", config.AgentContextPreset)
 	assert.Equal(t, true, config.AgentVerifyResults)
+}
+
+func TestConfig_NewConfig_TellsAnEmptyCatalogAddressFromAMissingOne(t *testing.T) {
+	const github = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
+	for name, tc := range map[string]struct {
+		set         bool
+		value, want string
+	}{
+		"a missing variable means CISA's copy on GitHub": {false, "", github},
+		"an empty one turns the download off":            {true, "", ""},
+		"an own mirror is used":                          {true, "https://mirror.example.com/kev.json", "https://mirror.example.com/kev.json"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			clearConfigEnv(t)
+			t.Chdir(t.TempDir())
+			t.Setenv("KEV_CATALOG_URL", tc.value)
+			if !tc.set {
+				require.NoError(t, os.Unsetenv("KEV_CATALOG_URL"))
+			}
+
+			config, err := NewConfig()
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, config.KEVCatalogURL)
+		})
+	}
 }
 
 func TestConfig_NewConfig_ReadsTheEnvironment(t *testing.T) {

@@ -290,6 +290,7 @@ type ComplexityRoot struct {
 		FlowID         func(childComplexity int) int
 		ID             func(childComplexity int) int
 		Impact         func(childComplexity int) int
+		KnownExploited func(childComplexity int) int
 		ProofOfConcept func(childComplexity int) int
 		Remediation    func(childComplexity int) int
 		Severity       func(childComplexity int) int
@@ -420,6 +421,12 @@ type ComplexityRoot struct {
 	KnowledgeDocumentWithScore struct {
 		Document func(childComplexity int) int
 		Score    func(childComplexity int) int
+	}
+
+	KnownExploited struct {
+		Cve        func(childComplexity int) int
+		ListedOn   func(childComplexity int) int
+		Ransomware func(childComplexity int) int
 	}
 
 	McpGatewayServer struct {
@@ -2308,6 +2315,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Finding.Impact(childComplexity), true
+	case "Finding.knownExploited":
+		if e.ComplexityRoot.Finding.KnownExploited == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Finding.KnownExploited(childComplexity), true
 	case "Finding.proofOfConcept":
 		if e.ComplexityRoot.Finding.ProofOfConcept == nil {
 			break
@@ -2884,6 +2897,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.KnowledgeDocumentWithScore.Score(childComplexity), true
+
+	case "KnownExploited.cve":
+		if e.ComplexityRoot.KnownExploited.Cve == nil {
+			break
+		}
+
+		return e.ComplexityRoot.KnownExploited.Cve(childComplexity), true
+	case "KnownExploited.listedOn":
+		if e.ComplexityRoot.KnownExploited.ListedOn == nil {
+			break
+		}
+
+		return e.ComplexityRoot.KnownExploited.ListedOn(childComplexity), true
+	case "KnownExploited.ransomware":
+		if e.ComplexityRoot.KnownExploited.Ransomware == nil {
+			break
+		}
+
+		return e.ComplexityRoot.KnownExploited.Ransomware(childComplexity), true
 
 	case "McpGatewayServer.credential":
 		if e.ComplexityRoot.McpGatewayServer.Credential == nil {
@@ -7030,6 +7062,8 @@ func (ec *executionContext) childFields_Finding(ctx context.Context, field graph
 		return ec.fieldContext_Finding_impact(ctx, field)
 	case "remediation":
 		return ec.fieldContext_Finding_remediation(ctx, field)
+	case "knownExploited":
+		return ec.fieldContext_Finding_knownExploited(ctx, field)
 	case "edited":
 		return ec.fieldContext_Finding_edited(ctx, field)
 	case "flowId":
@@ -7284,6 +7318,18 @@ func (ec *executionContext) childFields_KnowledgeDocumentWithScore(ctx context.C
 		return ec.fieldContext_KnowledgeDocumentWithScore_document(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type KnowledgeDocumentWithScore", field.Name)
+}
+
+func (ec *executionContext) childFields_KnownExploited(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "cve":
+		return ec.fieldContext_KnownExploited_cve(ctx, field)
+	case "listedOn":
+		return ec.fieldContext_KnownExploited_listedOn(ctx, field)
+	case "ransomware":
+		return ec.fieldContext_KnownExploited_ransomware(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type KnownExploited", field.Name)
 }
 
 func (ec *executionContext) childFields_McpGatewayServer(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -15111,6 +15157,38 @@ func (ec *executionContext) fieldContext_Finding_remediation(_ context.Context, 
 	return graphql.NewScalarFieldContext("Finding", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
+func (ec *executionContext) _Finding_knownExploited(ctx context.Context, field graphql.CollectedField, obj *model.Finding) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Finding_knownExploited(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.KnownExploited, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.KnownExploited) graphql.Marshaler {
+			return ec.marshalNKnownExploited2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐKnownExploitedᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Finding_knownExploited(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Finding",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_KnownExploited(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Finding_edited(ctx context.Context, field graphql.CollectedField, obj *model.Finding) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -17251,6 +17329,75 @@ func (ec *executionContext) fieldContext_KnowledgeDocumentWithScore_document(_ c
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _KnownExploited_cve(ctx context.Context, field graphql.CollectedField, obj *model.KnownExploited) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_KnownExploited_cve(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Cve, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_KnownExploited_cve(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("KnownExploited", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _KnownExploited_listedOn(ctx context.Context, field graphql.CollectedField, obj *model.KnownExploited) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_KnownExploited_listedOn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ListedOn, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_KnownExploited_listedOn(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("KnownExploited", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _KnownExploited_ransomware(ctx context.Context, field graphql.CollectedField, obj *model.KnownExploited) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_KnownExploited_ransomware(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ransomware, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_KnownExploited_ransomware(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("KnownExploited", field, false, false, errors.New("field of type Boolean does not have child fields"))
 }
 
 func (ec *executionContext) _McpGatewayServer_name(ctx context.Context, field graphql.CollectedField, obj *model.McpGatewayServer) (ret graphql.Marshaler) {
@@ -35812,6 +35959,11 @@ func (ec *executionContext) _Finding(ctx context.Context, sel ast.SelectionSet, 
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "knownExploited":
+			out.Values[i] = ec._Finding_knownExploited(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "edited":
 			out.Values[i] = ec._Finding_edited(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -36698,6 +36850,55 @@ func (ec *executionContext) _KnowledgeDocumentWithScore(ctx context.Context, sel
 			}
 		case "document":
 			out.Values[i] = ec._KnowledgeDocumentWithScore_document(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var knownExploitedImplementors = []string{"KnownExploited"}
+
+func (ec *executionContext) _KnownExploited(ctx context.Context, sel ast.SelectionSet, obj *model.KnownExploited) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, knownExploitedImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("KnownExploited")
+		case "cve":
+			out.Values[i] = ec._KnownExploited_cve(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "listedOn":
+			out.Values[i] = ec._KnownExploited_listedOn(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ransomware":
+			out.Values[i] = ec._KnownExploited_ransomware(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -43177,6 +43378,32 @@ func (ec *executionContext) unmarshalNKnowledgeGuideType2defenditᚋpkgᚋgraph�
 
 func (ec *executionContext) marshalNKnowledgeGuideType2defenditᚋpkgᚋgraphᚋmodelᚐKnowledgeGuideType(ctx context.Context, sel ast.SelectionSet, v model.KnowledgeGuideType) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNKnownExploited2ᚕᚖdefenditᚋpkgᚋgraphᚋmodelᚐKnownExploitedᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.KnownExploited) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNKnownExploited2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐKnownExploited(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNKnownExploited2ᚖdefenditᚋpkgᚋgraphᚋmodelᚐKnownExploited(ctx context.Context, sel ast.SelectionSet, v *model.KnownExploited) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._KnownExploited(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNMap2map(ctx context.Context, v any) (map[string]any, error) {

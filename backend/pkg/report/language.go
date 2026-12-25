@@ -78,6 +78,9 @@ var indonesian = lexicon{
 	"Order": "Urutan", "Action": "Tindakan", "Activity": "Aktivitas", "Meaning": "Arti", "CVSS 3.1 score": "Skor CVSS 3.1",
 	"Description": "Deskripsi", "Impact": "Dampak", "Remediation": "Remediasi", "Informational": "Informasional",
 
+	"Known exploited": "Diketahui dieksploitasi", "Yes": "Ya", "%s listed by CISA since %s": "%s tercantum di CISA sejak %s",
+	"used in ransomware attacks": "dipakai dalam serangan ransomware",
+
 	"Open": "Terbuka", "Confirmed": "Terkonfirmasi", "Resolved": "Sudah diperbaiki",
 	"Created": "Dibuat", "Running": "Berjalan", "Waiting": "Menunggu", "Finished": "Selesai", "Failed": "Gagal",
 

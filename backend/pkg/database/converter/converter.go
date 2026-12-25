@@ -10,6 +10,7 @@ import (
 
 	"defendit/pkg/database"
 	"defendit/pkg/graph/model"
+	"defendit/pkg/kev"
 	"defendit/pkg/mcp"
 	"defendit/pkg/plugins"
 	"defendit/pkg/providers/pconfig"
@@ -370,6 +371,7 @@ func ConvertFinding(finding database.Finding) *model.Finding {
 		ProofOfConcept: finding.ProofOfConcept,
 		Impact:         finding.Impact,
 		Remediation:    finding.Remediation,
+		KnownExploited: convertKnownExploited(finding.Cve),
 		Edited:         finding.Edited,
 		FlowID:         finding.FlowID,
 		TaskID:         database.NullInt64ToInt64(finding.TaskID),
@@ -377,6 +379,14 @@ func ConvertFinding(finding database.Finding) *model.Finding {
 		CreatedAt:      finding.CreatedAt.Time,
 		UpdatedAt:      finding.UpdatedAt.Time,
 	}
+}
+
+func convertKnownExploited(cve string) []*model.KnownExploited {
+	listed := []*model.KnownExploited{}
+	for _, entry := range kev.Lookup(cve) {
+		listed = append(listed, &model.KnownExploited{Cve: entry.CVE, ListedOn: entry.Added, Ransomware: entry.Ransomware})
+	}
+	return listed
 }
 
 func ConvertFlowReports(reports []database.FlowReport) []*model.FlowReport {

@@ -129,6 +129,11 @@ fragment findingFragment on Finding {
     proofOfConcept
     impact
     remediation
+    knownExploited {
+        cve
+        listedOn
+        ransomware
+    }
     edited
     createdAt
     updatedAt

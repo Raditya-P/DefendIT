@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"defendit/pkg/attack"
+	"defendit/pkg/kev"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -53,6 +54,21 @@ func TestReport_Markdown_CountsAndListsEveryFinding(t *testing.T) {
 	assert.Contains(t, got, "| 3 | Directory listing on /static | Low | shop.example.com | Open |")
 	assert.Contains(t, got, "| 1.2 | Try injections | Failed |\n| 2 | Write up | Waiting |\n| 2.1 | Collect evidence | Created |")
 	assert.Contains(t, got, "**Prepared for:** Example Ltd  \n**Prepared by:** Acme Security  \n**Date:** 5 March 2026")
+}
+
+func TestReport_Markdown_SaysWhichFindingsAreKnownToBeExploited(t *testing.T) {
+	in := engagement(TemplateClient)
+	assert.NotContains(t, Markdown(in), "Known exploited")
+
+	in.Findings[1].CVE = "CVE-2021-44228, CVE-2014-6271"
+	in.Findings[1].KnownExploited = []kev.Entry{
+		{CVE: "CVE-2021-44228", Added: "2021-12-10", Ransomware: true}, {CVE: "CVE-2014-6271", Added: "2022-01-28"},
+	}
+	got := Markdown(in)
+
+	assert.Contains(t, got, "| CVE | CVE-2021-44228, CVE-2014-6271 |\n"+
+		"| Known exploited | Yes: CVE-2021-44228 listed by CISA since 2021-12-10, used in ransomware attacks; CVE-2014-6271 listed by CISA since 2022-01-28 |\n")
+	assert.Equal(t, 1, strings.Count(got, "Known exploited"))
 }
 
 func TestReport_Markdown_KeepsExploitationDetailOutOfTheLeadershipReport(t *testing.T) {

@@ -8,6 +8,7 @@ import (
 
 	"defendit/pkg/database"
 	"defendit/pkg/graph/subscriptions"
+	"defendit/pkg/kev"
 	"defendit/pkg/report"
 	"defendit/pkg/tools"
 
@@ -58,6 +59,14 @@ func TestFinding_RecordFinding_AnnouncesANewRowAndARepeatedOneDifferently(t *tes
 			assert.Equal(t, tc.want, *events)
 		})
 	}
+}
+
+func TestFinding_ReportFinding_NamesTheIdsKnownToBeExploited(t *testing.T) {
+	listed := ReportFinding(database.Finding{Severity: database.FindingSeverityLow, Cve: "CVE-1999-0001, CVE-2024-3400"})
+	assert.Equal(t, []kev.Entry{{CVE: "CVE-2024-3400", Added: "2024-04-12", Due: "2024-04-19", Ransomware: true}}, listed.KnownExploited)
+	assert.Equal(t, report.SeverityLow, listed.Severity)
+
+	assert.Empty(t, ReportFinding(database.Finding{Cve: "CVE-1999-0001"}).KnownExploited)
 }
 
 func TestFinding_RecordFinding_CleansWhatPostgresOrAOneLineFieldCannotHold(t *testing.T) {

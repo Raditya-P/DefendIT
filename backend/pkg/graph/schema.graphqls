@@ -460,6 +460,13 @@ enum FindingSource {
   extracted
 }
 
+# An entry of CISA's catalog of known exploited vulnerabilities; no entry does not mean no exploitation
+type KnownExploited {
+  cve: String!
+  listedOn: String!
+  ransomware: Boolean!
+}
+
 type Finding {
   id: ID!
   title: String!
@@ -475,6 +482,7 @@ type Finding {
   proofOfConcept: String!
   impact: String!
   remediation: String!
+  knownExploited: [KnownExploited!]!
   edited: Boolean!
   flowId: ID!
   taskId: ID

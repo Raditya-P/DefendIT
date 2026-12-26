@@ -198,10 +198,10 @@ pnpm run test
 
 Laporan bug, pertanyaan, dan pull request diterima lewat [GitHub Issues](https://github.com/Raditya-P/DefendIT/issues). Sebelum menambah dependency, baca [panduan kepatuhan lisensi](CONTRIBUTING.md).
 
-## Lisensi dan Kredit
+## Lisensi
 
 DefendIT dibuat oleh [Raditya Pratama](https://github.com/Raditya-P) dan berlisensi [MIT](LICENSE).
 
-Terima kasih juga kepada [Emerging Architectures for LLM Applications](https://lilianweng.github.io/posts/2023-06-23-agent), [A Survey of Autonomous LLM Agents](https://arxiv.org/abs/2403.08299), dan [Codel](https://github.com/semanser/codel) karya Andriy Semenets sebagai inspirasi arsitektur awal. Laporan lisensi dependency ada di [licenses/](licenses/).
+Laporan lisensi dependency ada di [licenses/](licenses/).
 
 Data MITRE ATT&CK pada MCP gateway: © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.

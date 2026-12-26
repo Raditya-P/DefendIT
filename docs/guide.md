@@ -38,7 +38,6 @@ The full manual of DefendIT: features, architecture, installation, providers, ad
 - [Embedding Configuration and Testing](#embedding-configuration-and-testing)
 - [Function Testing with ftester](#function-testing-with-ftester)
 - [Building](#building)
-- [Credits](#credits)
 - [License](#license)
 
 ## Overview
@@ -4237,13 +4236,6 @@ docker build -t defendit:dev .
 > - Release builds (on tag commit) have no revision suffix
 > - Development builds (after tag) include commit hash as revision (e.g., `1.1.0-ce.hbc6e800`); the edition is `ce` for Community and `ee` for Enterprise, and a release build is `1.1.0-ce`
 > - To use the built image locally, update the image name in `docker-compose.yml` or use the `build` option
-
-## Credits
-
-This project is made possible thanks to the following research and developments:
-- [Emerging Architectures for LLM Applications](https://lilianweng.github.io/posts/2023-06-23-agent)
-- [A Survey of Autonomous LLM Agents](https://arxiv.org/abs/2403.08299)
-- [Codel](https://github.com/semanser/codel) by Andriy Semenets - initial architectural inspiration for agent-based automation
 
 ## License
 

@@ -196,10 +196,10 @@ pnpm run test
 
 Bug reports, questions and pull requests are welcome through [GitHub Issues](https://github.com/Raditya-P/DefendIT/issues). Before you add a dependency, read the [license compliance guide](CONTRIBUTING.md).
 
-## License and Credits
+## License
 
 DefendIT is built by [Raditya Pratama](https://github.com/Raditya-P) and licensed under the [MIT License](LICENSE).
 
-Thanks also to [Emerging Architectures for LLM Applications](https://lilianweng.github.io/posts/2023-06-23-agent), [A Survey of Autonomous LLM Agents](https://arxiv.org/abs/2403.08299) and [Codel](https://github.com/semanser/codel) by Andriy Semenets for the initial architectural inspiration. License reports of the dependencies are in [licenses/](licenses/).
+License reports of the dependencies are in [licenses/](licenses/).
 
 MITRE ATT&CK data in the MCP gateway: © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.

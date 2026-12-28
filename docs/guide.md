@@ -4240,7 +4240,7 @@ docker build -t defendit:dev .
 
 ## Credits
 
-DefendIT is inspired by [PentAGI](https://github.com/vxcontrol/pentagi) by the PentAGI Development Team. Their copyright and MIT license notice is in [NOTICE](../NOTICE). Thank you for their work.
+DefendIT is based on [PentAGI](https://github.com/vxcontrol/pentagi) by the PentAGI Development Team. Their copyright and MIT license notice is in [NOTICE](../NOTICE). Thank you for their work.
 
 ## License
 

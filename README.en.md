@@ -196,9 +196,11 @@ pnpm run test
 
 Bug reports, questions and pull requests are welcome through [GitHub Issues](https://github.com/Raditya-P/DefendIT/issues). Before you add a dependency, read the [license compliance guide](CONTRIBUTING.md).
 
-## License
+## License and Credits
 
 DefendIT is built by [Raditya Pratama](https://github.com/Raditya-P) and licensed under the [MIT License](LICENSE).
+
+DefendIT takes much of its inspiration from [PentAGI](https://github.com/vxcontrol/pentagi) by the PentAGI Development Team. Thank you for their work.
 
 License reports of the dependencies are in [licenses/](licenses/).
 

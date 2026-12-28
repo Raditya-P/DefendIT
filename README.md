@@ -198,9 +198,11 @@ pnpm run test
 
 Laporan bug, pertanyaan, dan pull request diterima lewat [GitHub Issues](https://github.com/Raditya-P/DefendIT/issues). Sebelum menambah dependency, baca [panduan kepatuhan lisensi](CONTRIBUTING.md).
 
-## Lisensi
+## Lisensi dan Kredit
 
 DefendIT dibuat oleh [Raditya Pratama](https://github.com/Raditya-P) dan berlisensi [MIT](LICENSE).
+
+DefendIT banyak mengambil inspirasi dari [PentAGI](https://github.com/vxcontrol/pentagi) karya PentAGI Development Team. Terima kasih atas karya mereka.
 
 Laporan lisensi dependency ada di [licenses/](licenses/).
 

@@ -202,7 +202,7 @@ Laporan bug, pertanyaan, dan pull request diterima lewat [GitHub Issues](https:/
 
 DefendIT dibuat oleh [Raditya Pratama](https://github.com/Raditya-P) dan berlisensi [MIT](LICENSE).
 
-DefendIT banyak mengambil inspirasi, dan sebagian kodenya, dari [PentAGI](https://github.com/vxcontrol/pentagi) karya PentAGI Development Team, yang dipakai di bawah lisensi MIT. Pemberitahuan hak cipta dan lisensinya ada di [NOTICE](NOTICE). Terima kasih atas karya mereka.
+DefendIT terinspirasi dari [PentAGI](https://github.com/vxcontrol/pentagi) karya PentAGI Development Team. Pemberitahuan hak cipta dan lisensi MIT mereka ada di [NOTICE](NOTICE). Terima kasih atas karya mereka.
 
 Laporan lisensi dependency ada di [licenses/](licenses/).
 

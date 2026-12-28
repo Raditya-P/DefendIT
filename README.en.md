@@ -200,7 +200,7 @@ Bug reports, questions and pull requests are welcome through [GitHub Issues](htt
 
 DefendIT is built by [Raditya Pratama](https://github.com/Raditya-P) and licensed under the [MIT License](LICENSE).
 
-DefendIT takes much of its inspiration, and part of its code, from [PentAGI](https://github.com/vxcontrol/pentagi) by the PentAGI Development Team, used under the MIT License. Their copyright and license notice is in [NOTICE](NOTICE). Thank you for their work.
+DefendIT is inspired by [PentAGI](https://github.com/vxcontrol/pentagi) by the PentAGI Development Team. Their copyright and MIT license notice is in [NOTICE](NOTICE). Thank you for their work.
 
 License reports of the dependencies are in [licenses/](licenses/).
 
